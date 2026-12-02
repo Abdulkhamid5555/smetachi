@@ -4,6 +4,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
+/* Ruxsat cheklovi: faqat ro'yxatdagi Telegram foydalanuvchilari. ID lar ochiq yozilmaydi, sha256("smetachi:<id>") saqlanadi.
+   Yangi odam qo'shish: ALLOW ga uning xeshini qo'shing. */
+(function(){
+  var ALLOW = ['d0f1b1ded39240c08b382096088ba9dd72c4a5e4e667018960b7b67c6478b81f'];
+  var css = document.createElement('style');
+  css.textContent = 'body{visibility:hidden}';
+  document.head.appendChild(css);
+  function deny(msg){
+    var show = function(){
+      document.body.innerHTML = '<div style="font-family:Arial;padding:40px;text-align:center;color:#162024"><h2>Smetachi</h2><p>' + msg + '</p></div>';
+      css.remove();
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  }
+  var tg = window.Telegram && Telegram.WebApp;
+  var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (!u || !u.id) { deny("Bu ilova faqat Telegram ichida ochiladi."); return; }
+  var data = new TextEncoder().encode('smetachi:' + u.id);
+  crypto.subtle.digest('SHA-256', data).then(function(buf){
+    var h = Array.prototype.map.call(new Uint8Array(buf), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+    if (ALLOW.indexOf(h) >= 0) css.remove();
+    else deny("Sizda bu ilovaga ruxsat yo'q. Egasiga murojaat qiling.");
+  }, function(){ deny("Tekshirib bo'lmadi."); });
+})();
+</script>
+<script>
 /* Telegram CloudStorage sinxroni: localStorage <-> Telegram bulut.
    Har bir kalit 3500 belgilik bo'laklarga bo'linadi (Telegram chegarasi 4096). */
 (function(){
