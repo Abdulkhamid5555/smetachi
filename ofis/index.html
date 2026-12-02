@@ -82,8 +82,11 @@ const POS=[[40,40],[210,40],[380,40],[40,250],[210,250],[380,250],[40,430],[210,
 const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#1a1640');tg.setBackgroundColor('#090a18')}catch(e){}}
 function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function getKey(){return new Promise(r=>{const m=location.hash.match(/k=([\w-]+)/);if(m){try{tg&&tg.CloudStorage.setItem('ofisKey',m[1])}catch(e){}return r(m[1])}
- if(tg&&tg.CloudStorage){tg.CloudStorage.getItem('ofisKey',(e,v)=>r(v||null))}else r(null)})}
+function getKey(){return new Promise(r=>{const src=location.hash+'&'+location.search+'&'+(sessionStorage.getItem('ofisK')||'');const m=src.match(/[#&?]k=([\w-]{20,})/);
+ if(m){try{sessionStorage.setItem('ofisK','&k='+m[1]);localStorage.setItem('ofisK','&k='+m[1])}catch(e){}try{tg&&tg.CloudStorage&&tg.CloudStorage.setItem('ofisKey',m[1])}catch(e){}return r(m[1])}
+ try{const l=(localStorage.getItem('ofisK')||'').match(/k=([\w-]+)/);if(l)return r(l[1])}catch(e){}
+ let done=false;setTimeout(()=>{if(!done)r(null)},2500);
+ try{tg.CloudStorage.getItem('ofisKey',(e,v)=>{done=true;r(v||null)})}catch(e){r(null)}})}
 async function load(){
  const k=await getKey(); if(!k) throw new Error("Kalit yo'q. Ofisni Jarvis yuborgan tugma orqali oching.");
  const res=await fetch('data.enc.json?v='+Date.now()); const j=await res.json();
@@ -139,6 +142,7 @@ function live(d){D=d;timers.forEach(clearInterval);timers=[];
 // har 60 soniyada yangi ma'lumot
 setInterval(()=>load().then(d=>{if(!D||d.updated!==D.updated||d.total!==D.total){document.querySelectorAll('.desk,.plant,.orb,.ring').forEach(e=>e.remove());document.getElementById('dock').innerHTML='';const m=document.createElement('div');m.id='msg';document.body.appendChild(m);render(d)}}).catch(()=>{}),60000);
 addEventListener('resize',fit);
-load().then(render).catch(e=>{document.getElementById('msg').textContent=e.message||"Ma'lumotni ochib bo'lmadi."});
+setTimeout(()=>{const m=document.getElementById('msg');if(m)m.textContent="Uzoq yuklanyapti... Internetni tekshiring yoki qayta oching."},12000);
+load().then(render).catch(e=>{const m=document.getElementById('msg');if(m)m.textContent=(e&&e.message?e.message:"Ma'lumotni ochib bo'lmadi.")+" ["+(e&&e.name||'xato')+"]"});
 </script>
 </body></html>
