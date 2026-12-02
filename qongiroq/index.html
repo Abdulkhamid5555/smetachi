@@ -102,9 +102,7 @@ function play(buf){const i16=new Int16Array(buf),f=new Float32Array(i16.length);
 function hang(){try{ws&&ws.close()}catch(e){}end()}
 function end(){clearInterval(tick);try{stream&&stream.getTracks().forEach(t=>t.stop());ctxIn&&ctxIn.close();ctxOut&&ctxOut.close()}catch(e){}
  const c=$('card');c.classList.remove('live');c.classList.add('end');$('st').textContent="qo'ng'iroq tugadi";
- if(TASKS.length){const txt="📞 Qo'ng'iroq topshiriqlari:
-"+TASKS.map((t,i)=>(i+1)+'. '+(t.agent||'Jarvis')+': '+(t.matn||'')+(t.muddat?' (muddat '+t.muddat+')':'')).join('
-');
+ if(TASKS.length){const txt="📞 Qo'ng'iroq topshiriqlari:\n"+TASKS.map((t,i)=>(i+1)+'. '+(t.agent||'Jarvis')+': '+(t.matn||'')+(t.muddat?' (muddat '+t.muddat+')':'')).join('\n');
   setTimeout(()=>{const b=document.createElement('button');b.className='b ok';b.style.cssText='width:auto;height:auto;border-radius:14px;padding:12px 18px;margin:14px auto 0;font-weight:800;color:#fff;display:block';b.textContent='Topshiriqlarni Jarvisga yuborish ('+TASKS.length+')';
   b.onclick=()=>{const u='https://t.me/soqqa007bot?text='+encodeURIComponent(txt);try{tg.openTelegramLink(u);tg.close()}catch(x){location.href=u}};$('card').appendChild(b)},50)}
  $('btns').innerHTML=`<div><button class="b ok" onclick="location.reload()"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><div class="lab">Qayta qo'ng'iroq</div></div>`}
