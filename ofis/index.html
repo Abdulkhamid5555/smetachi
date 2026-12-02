@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#090a18;font-family:Inter,Segoe UI,Arial,sans-serif;color:#eef}
-#c3d{position:fixed;inset:0;touch-action:none}
+#c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #lbl{position:fixed;inset:0;pointer-events:none}
 header{position:fixed;left:0;right:0;top:0;z-index:3;padding:12px 14px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 h1{font-size:16px}h1 b{color:#c4a8ff}.sub{font-size:11px;color:#a9a6d6;margin-top:2px}
@@ -96,7 +96,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minDistance = 6; controls.maxDistance = 140; controls.maxPolarAngle = Math.PI * 0.47;
 controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
-controls.zoomToCursor = true; controls.zoomSpeed = 1.2; controls.rotateSpeed = .8; controls.screenSpacePanning = true;
+controls.zoomToCursor = false; controls.zoomSpeed = 1.2; controls.rotateSpeed = .8; controls.screenSpacePanning = true;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.addEventListener('start', () => { controls.autoRotate = false; document.getElementById('rot') && document.getElementById('rot').classList.remove('on'); });
 const HOME = new THREE.Vector3(30, 34, 38);
@@ -305,13 +305,13 @@ const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let downAt = null;
 canvas.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
 canvas.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  ptr.set(e.clientX / canvas.clientWidth * 2 - 1, -(e.clientY / canvas.clientHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
   const h = ray.intersectObjects(clickables)[0]; if (h) openSheet(h.object.userData.i);
 });
 let first = true;
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; if (w === resize.w && h === resize.h) return; resize.w = w; resize.h = h; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   if (first && w < 600) camera.position.copy(HOME.clone().multiplyScalar(1.55)); first = false; }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); resize(); try { tg.onEvent('viewportChanged', resize); } catch (e) {}
 
 const clock = new THREE.Clock(); let fr = 0;
 renderer.setAnimationLoop(() => {
@@ -331,6 +331,8 @@ renderer.setAnimationLoop(() => {
   if (fr++ % 3 === 0) agentsObj.forEach(o => o && o.a._tex && o.a._tex.tick(o.a.items.length > 0));
   for (let i = orbs.length - 1; i >= 0; i--) { const o = orbs[i]; o.t += dt * .55; o.m.position.copy(o.curve.getPoint(Math.min(o.t, 1)));
     if (o.t >= 1) { scene.remove(o.m); orbs.splice(i, 1); const ob = agentsObj[o.to]; if (ob) ob.glow.intensity = 14; try { tg.HapticFeedback.selectionChanged(); } catch (e) {} } }
+  resize(); // Telegram ko'rinish o'lchami o'zgarsa, kanvas cho'zilib ketmasin
+  { const tt = controls.target, c = tt.clone(); tt.set(Math.max(-20, Math.min(20, tt.x)), Math.max(0, Math.min(3, tt.y)), Math.max(-14, Math.min(14, tt.z))); camera.position.add(tt.clone().sub(c)); }
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera);
 });
 
