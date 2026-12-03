@@ -40,6 +40,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;back
 .sheet h3{font-size:12px;color:#a9a6d6;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
 .sheet li{list-style:none;padding:8px 0;border-top:1px solid #ffffff12;font-size:13px;line-height:1.45;color:#d6d4f2}.sheet li b{color:var(--c);margin-right:6px}
 .stg{display:flex;gap:4px;margin-top:4px}.stg span{flex:1;font-size:10px;text-align:center;padding:6px 2px;border-radius:8px;background:#ffffff0d;color:#8f8cc0;border:1px dashed #ffffff22}
+.stg span.ok{background:#1f8a4c;color:#fff;border:1px solid #3ef08a}.stg span.jarayon{background:#8a6a1f;color:#fff;border:1px solid #ffcf6b}.stg span.xato{background:#8a1f2e;color:#fff;border:1px solid #ff5a6e}
+.ar{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff12;font-size:12px}.ar i{width:9px;height:9px;border-radius:50%;background:var(--c)}.ar .stg{flex:1;margin:0}.ar .stg span{font-size:0;padding:4px 0}
 .wr{margin-top:8px;display:flex;gap:8px}.wr textarea{flex:1;min-height:44px;max-height:120px;border-radius:12px;border:1px solid #ffffff2a;background:#0a0b1c;color:#fff;padding:10px;font:13px inherit;resize:vertical}
 .wr button{border:0;border-radius:12px;padding:0 16px;background:var(--c);color:#fff;font-weight:800}
 .hint{font-size:11px;color:#8f8cc0;margin-top:6px}
@@ -229,7 +231,8 @@ function academy(x, z) {
   for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.45, .5, 7, 14), M(0xfaf6ee)); c.position.set(x - 8.4 + i * 2.4, 4.5, z + 5); c.castShadow = true; scene.add(c); }
   const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 12, 3.4, 4, 1), M(0xb08a4a, { metalness: .4, roughness: .4 })); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .62); roof.position.set(x, 9.7, z); roof.castShadow = true; scene.add(roof);
   const glow = new THREE.PointLight(0xffe0a0, 120, 30, 1.6); glow.position.set(x, 4, z + 9); scene.add(glow);
-  const s = sign(`<b style="--c:#ffcf6b"><s></s>Akademiya</b><small>Universitet · tayyorlanmoqda</small>`, 'sign'); s.position.set(x, 14, z); scene.add(s);
+  const A = (D0 && D0.akademiya && D0.akademiya.agentlar) || {}, n = Object.values(A).filter(v => v.holat[0] === 'ok').length, zc = Object.values(A).filter(v => v.holat[4] === "ok").length;
+  const s = sign(`<b style="--c:#ffcf6b"><s></s>Akademiya</b><small>Universitet · bilim ${n}/${Object.keys(A).length} · zachyot ${zc}</small>`, 'sign'); s.position.set(x, 14, z); scene.add(s);
   s.element.onclick = () => openAcademy();
 }
 
@@ -263,6 +266,9 @@ function moveCars(dt) { cars.forEach(c => {
   else { c.t += c.dir * dt * c.sp / c.R; const r = c.R + (c.dir > 0 ? 1.2 : -1.2); c.g.position.set(Math.cos(c.t) * r, 0, Math.sin(c.t) * r); c.g.rotation.y = -c.t + (c.dir > 0 ? Math.PI : 0); } }); }
 
 // ---------- panel ----------
+const akd = k => (D0 && D0.akademiya && D0.akademiya.agentlar && D0.akademiya.agentlar[k]) || { holat: [] };
+function stgHtml(k) { const B = (D0 && D0.akademiya && D0.akademiya.bosqichlar) || ['Bilim', 'Hayotiy topshiriq', 'Imtihon', 'Tekshiruv', 'Zachyot'], h = akd(k).holat;
+  return '<div class="stg">' + B.map((b, j) => `<span class="${h[j] || 'kutish'}">${esc(b)}</span>`).join('') + '</div>'; }
 const sheet = $('sheet');
 function closeSheet() { sheet.classList.remove('open'); }
 function openAgent(i) {
@@ -270,8 +276,8 @@ function openAgent(i) {
   const li = a.items.slice().reverse().slice(0, 8).map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') || '<li>Bugun hali ish yo\'q.</li>';
   sheet.innerHTML = `<div class="sh"><div class="av">${esc(a.name[0])}</div><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div><button class="x" id="cx">✕</button></div>
   <div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
-  <h3>Akademiya</h3><div class="stg"><span>Bilim</span><span>Hayotiy topshiriq</span><span>Imtihon</span><span>Tekshiruv</span><span>Zachyot</span></div>
-  <div class="hint">O'qish dasturi hali tayyorlanmoqda — bosqichlar ishga tushgach shu yerda natija chiqadi.</div>
+  <h3>Akademiya</h3>${stgHtml(a.key)}
+  <div class="hint">${esc(akd(a.key).izoh || "O'qish dasturi hali boshlanmagan.")}</div>
   <h3>Bugungi ishlar</h3><ul>${li}</ul>
   <div class="wr"><textarea id="wt" placeholder="${esc(a.name)}ga vazifa yozing..."></textarea><button id="wb">Yubor</button></div>
   <div class="hint" id="wh">Chat ochiladi: matn yozish joyida turadi — Yuborish tugmasini bosing.</div>
@@ -287,7 +293,8 @@ function openAcademy() {
   sheet.style.setProperty('--c', '#ffcf6b');
   sheet.innerHTML = `<div class="sh"><div class="av">A</div><div><b>Agentlar akademiyasi</b><small>har agent o'qib, imtihondan o'tadi</small></div><button class="x" id="cx">✕</button></div>
   <h3>Bosqichlar</h3><ul><li><b>1</b>Bilim — qoidalar, narxlar, namuna KP va javoblar</li><li><b>2</b>Hayotiy topshiriq — tayyor buyurtmani qayta bajarish</li><li><b>3</b>Imtihon — natija Boss tasdiqlagan javob bilan solishtiriladi</li><li><b>4</b>Tekshiruv — raqamlar, tushib qolgan joylar</li><li><b>5</b>Zachyot — agent ishga qo'yiladi</li></ul>
-  <div class="hint">Holat: tayyorlanmoqda. Haqiqiy natijalar paydo bo'lmaguncha bu yerda soxta raqam ko'rsatilmaydi.</div>`;
+  <h3>Agentlar holati</h3>${D0.agents.map(a => `<div class="ar" style="--c:${a.color}"><i></i><b style="width:92px">${esc(a.name)}</b>${stgHtml(a.key)}</div>`).join('')}
+  <div class="hint">Yashil — o'tdi, sariq — jarayonda, qizil — o'tmadi, kulrang — boshlanmagan. Faqat haqiqiy natija bilan belgilanadi.</div>`;
   $('cx').onclick = closeSheet; sheet.classList.add('open'); flyTo(new THREE.Vector3(ACX, 4, ACZ), 40);
 }
 let fly = null;
