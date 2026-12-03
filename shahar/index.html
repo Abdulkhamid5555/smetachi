@@ -110,7 +110,7 @@ moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o });
 
 const camera = new THREE.PerspectiveCamera(42, 1, .5, 600);
-const HOME = new THREE.Vector3(34, 118, 168); camera.position.copy(HOME);
+const HOME = new THREE.Vector3(34, 118, 168), HOMET = new THREE.Vector3(0, 12, 0); camera.position.copy(HOME);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 12, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.42; controls.minDistance = 18; controls.maxDistance = 300;
 controls.autoRotate = true; controls.autoRotateSpeed = .35;
@@ -338,7 +338,7 @@ function flyTo(target, dist) { controls.autoRotate = false; $('rot').classList.r
 $('zin').onclick = () => { camera.position.lerp(controls.target, .25); };
 $('zout').onclick = () => { camera.position.sub(controls.target).multiplyScalar(1.3).add(controls.target); };
 $('rot').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rot').classList.toggle('on', controls.autoRotate); };
-$('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: new THREE.Vector3(0, 12, 0) }; };
+$('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: HOMET.clone() }; };
 
 function build(d) {
   D0 = d; const J = d.jami || {};
@@ -366,7 +366,7 @@ function build(d) {
 }
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
-  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(20, 250, 285); camera.position.copy(HOME); resize.done = 1; } }
+  camera.fov = w < h ? 74 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(14, 215, 235); HOMET.set(8, 12, -38); camera.position.copy(HOME); controls.target.copy(HOMET); scene.fog.far = 480; resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function loop() {
