@@ -43,6 +43,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;back
 .wr button{border:0;border-radius:12px;padding:0 16px;background:var(--c);color:#fff;font-weight:800}
 .hint{font-size:11px;color:#8f8cc0;margin-top:6px}
 .go{display:block;margin-top:12px;text-align:center;padding:10px;border-radius:12px;background:#ffffff12;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+header>div:first-child{min-width:0;flex:1}.kpi{flex:0 0 auto}
+@media(max-width:460px){.kpi{gap:3px}.k{min-width:0;padding:3px 5px}.sub{font-size:9px}.k b{font-size:13px}h1{font-size:14px}}
 .msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:9;background:#05060f;color:#cfcdf0;font-size:14px}
 </style></head><body>
 <canvas id="c3d"></canvas><div id="lbl"></div>
@@ -132,11 +134,11 @@ function tower(x, z, w, d, h, col, lit, rep) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mat, mat, top, top, mat, mat]); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
 }
 // fon binolari
-const ACX = -51, ACZ = -51;
-const SLOTS = [[-17, -17], [17, -17], [17, 17], [-17, 17], [-51, 0], [51, 0], [0, -51], [0, 51]];
+const ACX = -51, ACZ = 17;
+const SLOTS = [[17, -17], [17, 17], [-17, 17], [-22, -11], [51, -17], [51, 17], [-51, -17]];
 const occupied = (x, z) => Math.hypot(x, z) < 16 || ROADS.some(([a, v]) => Math.abs((a === 'x' ? x : z) - v) < 6) || [...SLOTS, [ACX, ACZ]].some(([sx, sz]) => Math.abs(x - sx) < 13 && Math.abs(z - sz) < 13);
-for (let i = 0; i < 190; i++) { const x = (Math.random() - .5) * 200, z = (Math.random() - .5) * 200; if (Math.hypot(x, z) > 100 || occupied(x, z) || (Math.abs(x) < 40 && Math.abs(z) < 40)) continue;
-  const w = 4 + Math.random() * 5, h = 5 + Math.random() * (Math.hypot(x, z) < 70 ? 26 : 14); tower(x, z, w, w, h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .28); }
+for (let i = 0; i < 130; i++) { const x = (Math.random() - .5) * 200, z = (Math.random() - .5) * 200; if (Math.hypot(x, z) > 100 || occupied(x, z) || (Math.abs(x) < 44 && Math.abs(z) < 44) || (x > 30 && z > 30 && Math.random() < .7)) continue;
+  const w = 4 + Math.random() * 5, h = 4 + Math.random() * (x + z > 40 ? 8 : 22); tower(x, z, w, w, h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .2); }
 
 const agentsObj = [], buildings = [], cars = [];
 let D0 = null;
@@ -152,7 +154,7 @@ function hq() {
   const spire = new THREE.Mesh(new THREE.CylinderGeometry(.12, .4, 9, 8), M(0xffe2a0, { emissive: 0xffc04a, emissiveIntensity: 1 })); spire.position.y = 52; scene.add(spire);
   const pl = new THREE.PointLight(0xffb52e, 400, 70, 1.6); pl.position.set(0, 46, 0); scene.add(pl);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 3.5, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 80; scene.add(beam);
-  const s = sign('UNIMEB', 'hq'); s.position.set(0, 58, 0); scene.add(s);
+  const s = sign('UNIMEB', 'hq'); s.position.set(0, 62, 0); scene.add(s);
   return crown;
 }
 const crown = hq();
@@ -169,7 +171,7 @@ function academy(x, z) {
 }
 
 function building(i, a, jami) {
-  const [x, z] = SLOTS[i]; const col = a.color; const h = 14 + Math.min(34, Math.sqrt(jami) * 4.2);
+  const [x, z] = SLOTS[i - 1]; const col = a.color; const h = 14 + Math.min(34, Math.sqrt(jami) * 4.2);
   const pad = new THREE.Mesh(new THREE.BoxGeometry(14, .4, 14), M(0x2c2b38)); pad.position.set(x, .2, z); pad.receiveShadow = true; scene.add(pad);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(14.2, .1, 14.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); edge.position.set(x, .42, z); scene.add(edge);
   const b = tower(x, z, 8, 8, h, col, a.items.length ? .78 : .45); b.position.y = h / 2 + .4;
@@ -232,7 +234,9 @@ $('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone
 function build(d) {
   D0 = d; const J = d.jami || {};
   $('k1').textContent = d.agents.length; $('k2').textContent = d.jami_all != null ? d.jami_all : d.total; $('k3').textContent = d.total;
-  d.agents.slice(0, 6).forEach((a, i) => building(i, a, J[a.key] || 0));
+  const ja = d.agents[0]; buildings.push({ bl: new THREE.Object3D(), h: 46, x: 0, z: 0, i: 0 });
+  const js = sign(`<b style="--c:${ja.color}"><s></s>${esc(ja.name)}</b><small>bosh bino · ${J[ja.key] || 0} ta ish</small>`, 'sign' + (ja.items.length ? '' : ' off')); js.position.set(0, 50, 0); scene.add(js); js.element.onclick = () => openAgent(0);
+  d.agents.slice(1, 1 + SLOTS.length).forEach((a, k) => building(k + 1, a, J[a.key] || 0));
   academy(ACX, ACZ);
   const dock = $('dock');
   d.agents.forEach((a, i) => { const b = document.createElement('button'); b.style.setProperty('--c', a.color); b.innerHTML = `<i></i>${esc(a.name)}`; b.onclick = () => openAgent(i); dock.appendChild(b); });
@@ -245,7 +249,7 @@ function build(d) {
 }
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
-  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(118, 112, 150); camera.position.copy(HOME); resize.done = 1; } }
+  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(96, 96, 124); camera.position.copy(HOME); resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function loop() {
