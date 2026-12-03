@@ -51,6 +51,25 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;back
 .go{display:block;margin-top:12px;text-align:center;padding:10px;border-radius:12px;background:#ffffff12;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
 header>div:first-child{min-width:0;flex:1}.kpi{flex:0 0 auto}
 @media(max-width:460px){.kpi{gap:3px}.k{min-width:0;padding:3px 5px}.sub{font-size:9px}.k b{font-size:13px}h1{font-size:14px}}
+.fade{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}.fade.on{opacity:1}
+.exitb,.intt{display:none}
+body.inside .exitb{display:block;position:fixed;left:12px;top:94px;z-index:5;border:1px solid #ffffff33;background:#16163add;color:#fff;font-weight:800;font-size:13px;border-radius:11px;padding:9px 13px;backdrop-filter:blur(6px)}
+body.inside .intt{display:block;position:fixed;left:12px;top:136px;z-index:5;font-size:12px;color:#d6d4f2;background:#0d0e22cc;border-radius:9px;padding:5px 9px}
+body.inside .ticker{opacity:.35}
+.sign.desk b{font-size:11px;padding:2px 8px}.sign.desk small.dt{max-width:150px;white-space:normal;text-align:center;line-height:1.25;font-size:9.5px}
+.vbtn{position:fixed;right:14px;bottom:92px;z-index:5;width:62px;height:62px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:24px;
+ background:radial-gradient(circle at 35% 30%,#7fb2ff,#3b5bff 55%,#6a2bd9);box-shadow:0 0 0 calc((var(--lv,1) - 1) * 40px) #5b7cff44,0 6px 24px #3b5bff88;transition:box-shadow .08s}
+.vbtn .vi{display:grid;place-items:center;width:100%;height:100%;border-radius:50%}
+.vbtn.wait .vi{animation:vsp 1s linear infinite;border:3px solid #ffffff55;border-top-color:#fff}@keyframes vsp{to{transform:rotate(360deg)}}
+.vbtn.listen{background:radial-gradient(circle at 35% 30%,#8dffc8,#1fbf74 55%,#0f7a5a)}
+.vbtn.speak{background:radial-gradient(circle at 35% 30%,#ffd38a,#ff8a3b 55%,#d94a2b);animation:vpl .7s ease-in-out infinite alternate}@keyframes vpl{to{transform:scale(1.08)}}
+.vcnt{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:#ff3b6b;font-size:12px;display:none;place-items:center}
+.vlab{position:fixed;right:8px;bottom:74px;z-index:5;width:74px;text-align:center;font-size:10px;font-weight:700;color:#d6d4f2;text-shadow:0 1px 4px #000;pointer-events:none}
+.vsub{position:fixed;left:12px;right:60px;top:94px;z-index:5;display:none;flex-direction:column;gap:5px;pointer-events:none}
+.vsub.on{display:flex}
+@media(max-width:520px){.sign.desk small.dt{display:none}.sign.desk b{font-size:9.5px;padding:2px 6px}}body.inside .vsub{top:170px}
+.vsub p{background:#0d0e22e6;border:1px solid #ffffff22;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.4;color:#eef;backdrop-filter:blur(6px)}
+.vsub p.j{border-color:#5b7cff88}.vsub p.b{border-color:#1fbf7488}.vsub p.t{border-color:#ff3b6b88}.vsub p b{margin-right:4px;color:#ffe2a0}
 .msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:9;background:#05060f;color:#cfcdf0;font-size:14px}
 </style></head><body>
 <canvas id="c3d"></canvas><div id="lbl"></div>
@@ -61,6 +80,10 @@ header>div:first-child{min-width:0;flex:1}.kpi{flex:0 0 auto}
 <div class="ctl"><button id="zin">+</button><button id="zout">−</button><button id="rot" class="on">⟳</button><button id="zre">⌂</button><a id="tooff" href="../ofis/" title="Ofis">🏢</a></div>
 <nav><div class="dock" id="dock"></div></nav>
 <div class="sheet" id="sheet"></div>
+<div id="fade" class="fade"></div>
+<button id="exitb" class="exitb">⟵ Shaharga</button><div id="intt" class="intt"></div>
+<div id="vsub" class="vsub"></div>
+<button id="vbtn" class="vbtn" aria-label="Jarvis bilan gaplashish"><span class="vi">J</span><span id="vcnt" class="vcnt">0</span></button><div id="vlab" class="vlab">Jarvis</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -297,9 +320,11 @@ function openAgent(i) {
     try { await navigator.clipboard.writeText(msg); } catch (e) {}
     $('wh').style.color = '#ffd166'; $('wh').textContent = "Chat ochiladi — YUBORISH tugmasini bosing. Matn nusxalandi, kerak bo'lsa joylashtiring.";
     const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1600); };
+  if (INT.on) { if (INT.desks[i]) flyTo(INT.desks[i].clone(), 13); return; }
   const B = buildings.find(x => x.i === i); if (B) flyTo(new THREE.Vector3(B.x, B.h * .55, B.z), 34 + B.h * .6);
 }
 function openAcademy() {
+  if (INT.on) exitBuilding(true);
   sheet.style.setProperty('--c', '#ffcf6b');
   sheet.innerHTML = `<div class="sh"><div class="av">A</div><div><b>Agentlar akademiyasi</b><small>har agent o'qib, imtihondan o'tadi</small></div><button class="x" id="cx">✕</button></div>
   <h3>Bosqichlar</h3><ul><li><b>1</b>Bilim — qoidalar, narxlar, namuna KP va javoblar</li><li><b>2</b>Hayotiy topshiriq — tayyor buyurtmani qayta bajarish</li><li><b>3</b>Imtihon — natija Boss tasdiqlagan javob bilan solishtiriladi</li><li><b>4</b>Tekshiruv — raqamlar, tushib qolgan joylar</li><li><b>5</b>Zachyot — agent ishga qo'yiladi</li></ul>
@@ -308,15 +333,19 @@ function openAcademy() {
   $('cx').onclick = closeSheet; sheet.classList.add('open'); flyTo(new THREE.Vector3(ACX, 4, ACZ), 40);
 }
 function openProject(k) {
+  if (INT.on) exitBuilding(true);
   const P = k === 'hq' ? { name: 'Glavniy ofis', color: '#3b82f6' } : D0.PR[k]; sheet.style.setProperty('--c', P.color);
   const list = D0.agents.map((a, i) => [a, i]).filter(([a]) => a.proj === k).sort((x, y) => (y[0].key.endsWith('_pm') ? 1 : 0) - (x[0].key.endsWith('_pm') ? 1 : 0));
   sheet.innerHTML = `<div class="sh"><div class="av">${esc(P.name[0])}</div><div><b>${esc(P.name)}</b><small>${k === 'hq' ? 'Jarvis — bosh boshqaruvchi' : list.length + ' agent · P.M. ishlarni taqsimlaydi'}</small></div><button class="x" id="cx">✕</button></div>
   <h3>Jamoa</h3><ul>${list.map(([a, i]) => `<li data-i="${i}" style="cursor:pointer"><b style="color:${a.color}">${esc(a.name)}</b>${esc(a.role)} · bugun ${a.items.length} · jami ${(D0.jami || {})[a.key] || 0}</li>`).join('')}</ul>
-  <div class="hint">Buyruq yo'li: Boss → Jarvis → ${k === 'hq' ? 'P.M.lar' : esc(P.name) + ' P.M.'} → agentlar.</div>`;
+  <div class="hint">Buyruq yo'li: Boss → Jarvis → ${k === 'hq' ? 'P.M.lar' : esc(P.name) + ' P.M.'} → agentlar.</div>
+  <button class="go" id="enter" style="width:100%;border:0;background:${P.color}">🚪 Binoga kirish: agentlar ishlayapti</button>`;
   $('cx').onclick = closeSheet; sheet.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => openAgent(+li.dataset.i)); sheet.classList.add('open');
+  $('enter').onclick = () => enterBuilding(k);
   const c = CAMPUS[k]; if (c) flyTo(new THREE.Vector3(c[0], 8, c[1]), k === 'hq' ? 80 : 70);
 }
 function openMajlis() {
+  if (INT.on) exitBuilding(true);
   arcs.forEach(a => scene.remove(a.line, a.dot)); arcs.length = 0;
   buildings.filter(B => B.pm).forEach(B => { const a = new THREE.Vector3(B.x, B.h + 1, B.z), b = new THREE.Vector3(HQX, 40, HQZ), m = a.clone().lerp(b, .5); m.y += 30;
     const cv = new THREE.QuadraticBezierCurve3(a, m, b), col = D0.agents[B.i].color;
@@ -376,10 +405,269 @@ function loop() {
   buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
   arcs.forEach(a => { a.t = (a.t + dt * .35) % 1; a.dot.position.copy(a.cv.getPoint(a.t)); });
   buildings.forEach(B => { if (B.ring) { B.ring.position.y = B.h + 1.6 + Math.sin(T * 3 + B.i) * .8; B.ring.scale.setScalar(1 + Math.sin(T * 4 + B.i) * .08); } });
-  { const far = camera.position.distanceTo(controls.target) > 150; if (far !== loop.far) { loop.far = far; miniLabels.forEach(l => { l.visible = !far; }); } }
+  if (INT.on) tickInterior(dt, T); else { const far = camera.position.distanceTo(controls.target) > 150; if (far !== loop.far) { loop.far = far; miniLabels.forEach(l => { l.visible = !far; }); } }
   crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
 }
-load().then(d => { build(d); $('msg').remove(); loop(); }).catch(e => { $('msg').textContent = e.message || String(e); });
-setInterval(() => load().then(d => { if (D0 && (d.updated !== D0.updated || d.total !== D0.total)) location.reload(); }).catch(() => {}), 60000);
+// ================= BINO ICHI (interyer): agentlar stollarida =================
+const RY = -220;
+const INT = { on: false, g: null, k: null, bots: [], scr: [], hidden: [], save: null, desks: {}, lights: [] };
+function fade(fn) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => f.classList.remove('on'), 80); }, 380); }
+function canTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function codeTex(col) {
+  const t = canTex(256, 512, (g, w, h) => { g.fillStyle = '#0a0d1c'; g.fillRect(0, 0, w, h); const cs = [col, '#7ee0ff', '#ffd36b', '#c9a7ff', '#7dffb0'];
+    for (let y = 8; y < h; y += 14) { let x = 10 + (Math.random() * 4 | 0) * 14; const n = 1 + (Math.random() * 4 | 0);
+      for (let k = 0; k < n && x < w - 20; k++) { const ln = 20 + Math.random() * 70; g.fillStyle = cs[(Math.random() * cs.length) | 0]; g.globalAlpha = .9; g.fillRect(x, y, ln, 6); x += ln + 8; } } });
+  t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, .5); return t;
+}
+function robot(col) {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: col, metalness: .55, roughness: .35 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.55, .8, 4, 14), mat); body.position.y = 1.55; body.castShadow = true; g.add(body);
+  const head = new THREE.Group(); head.position.y = 2.75; g.add(head);
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 14), new THREE.MeshStandardMaterial({ color: 0xeef0ff, metalness: .3, roughness: .3 })));
+  const vis = new THREE.Mesh(new THREE.BoxGeometry(.74, .2, .2), new THREE.MeshBasicMaterial({ color: col })); vis.position.set(0, .05, -.42); head.add(vis);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .4, 6), M(0xaaaaaa)); ant.position.y = .65; head.add(ant);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), new THREE.MeshBasicMaterial({ color: col })); tip.position.y = .9; head.add(tip);
+  const arms = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s * .62, 2.05, 0); g.add(p);
+    const a = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, 1), mat); a.position.z = -.45; p.add(a); return p; });
+  return { g, head, arms, tip };
+}
+function deskSign(a, i, busy, pm) {
+  const oc = a.ochiq || [], last = a.items.length ? a.items[a.items.length - 1][1] : '';
+  const cut = t => { t = String(t); return t.length > 48 ? t.slice(0, 46) + '…' : t; };
+  const st = oc.length ? `⚙ ${esc(cut(oc[0][1]))}` : last ? `bugun ${a.items.length} ish · ${esc(cut(last))}` : 'bugun hali ish yo\'q';
+  const s = sign(`<b style="--c:${a.color}"><s></s>${esc(a.name)}${a.key === 'jarvis' ? ' · bosh boshqaruvchi' : ''}</b><small class="dt">${st}</small>`, 'sign desk' + (busy ? ' busy' : '') + (a.items.length || oc.length ? '' : ' off'));
+  s.element.onclick = () => openAgent(i); return s;
+}
+function addDesk(a, i, x, z) {
+  const G = new THREE.Group(); G.position.set(x, RY, z); INT.g.add(G);
+  const busy = (a.ochiq || []).length > 0, active = busy || a.items.length > 0;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, .16, 2.2), M(0xd9dce6, { roughness: .5 })); top.position.y = 1.9; top.castShadow = top.receiveShadow = true; G.add(top);
+  [[-1.9, -.9], [1.9, -.9], [-1.9, .9], [1.9, .9]].forEach(([lx, lz]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.9, .12), M(0x444a5a)); l.position.set(lx, .95, lz); G.add(l); });
+  const tex = codeTex(a.color);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.4, .1), M(0x111318)); fr.position.set(0, 2.85, -.75); G.add(fr);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 1.25), new THREE.MeshBasicMaterial({ map: tex, color: active ? 0xffffff : 0x3a3a48 })); scr.position.set(0, 2.85, -.69); G.add(scr);
+  const sl = new THREE.Mesh(new THREE.BoxGeometry(.15, .8, .15), M(0x222222)); sl.position.set(0, 2.2, -.8); G.add(sl);
+  const kb = new THREE.Mesh(new THREE.BoxGeometry(1.4, .06, .45), M(0x2a2d38)); kb.position.set(0, 2.0, .15); G.add(kb);
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .15, 16), M(0x2b2e3a)); seat.position.set(0, 1.0, 1.7); G.add(seat);
+  const R = robot(new THREE.Color(a.color)); R.g.position.set(0, -.1, 1.55); G.add(R.g);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: active ? .16 : .05 })); glow.rotation.x = -Math.PI / 2; glow.position.y = .03; G.add(glow);
+  let ring = null; if (busy) { ring = new THREE.Mesh(new THREE.TorusGeometry(.9, .07, 8, 32), new THREE.MeshBasicMaterial({ color: 0x3dff9a })); ring.rotation.x = Math.PI / 2; ring.position.set(0, 4.1, 1.55); G.add(ring); }
+  const s = deskSign(a, i, busy, false); s.position.set(0, 5.3, .6); G.add(s);
+  INT.bots.push({ ...R, active, busy, ring, p: Math.random() * 6, pm: false }); if (active) INT.scr.push({ tex, sp: busy ? .35 : .15 });
+  INT.desks[i] = new THREE.Vector3(x, RY + 2.5, z);
+}
+function addPM(a, i, x, z, D) {
+  const R = robot(new THREE.Color(a.color)); R.g.position.set(x, RY + .45, z); R.g.rotation.y = Math.PI; R.g.scale.setScalar(1.25); INT.g.add(R.g);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.8, .3, 32), new THREE.MeshStandardMaterial({ color: a.color, emissive: a.color, emissiveIntensity: .6 })); pad.position.set(x, RY + .15, z); INT.g.add(pad);
+  const busy = (a.ochiq || []).length > 0; const s = deskSign(a, i, busy, true); s.position.set(x, RY + 6.4, z); INT.g.add(s);
+  INT.bots.push({ ...R, active: true, busy, p: 0, pm: true }); INT.desks[i] = new THREE.Vector3(x, RY + 3, z);
+}
+function buildRoom(k) {
+  const isHQ = k === 'hq', P = isHQ ? { name: 'Glavniy ofis', color: '#3b82f6' } : D0.PR[k];
+  const list = D0.agents.map((a, i) => [a, i]).filter(([a]) => (a.proj || 'hq') === k);
+  const pm = isHQ ? list.find(([a]) => a.key === 'jarvis') : list.find(([a]) => a.key.endsWith('_pm'));
+  const rest = list.filter(x => x !== pm), n = rest.length;
+  const cols = n <= 3 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : 5, rows = Math.max(1, Math.ceil(n / cols));
+  const SX = 7.2, SZ = 7.4, W = Math.max(30, cols * SX + 10), D = rows * SZ + 15 + (isHQ ? 9 : 0), H = 10;
+  INT.g = new THREE.Group(); scene.add(INT.g); INT.bots = []; INT.scr = []; INT.desks = {};
+  const pc = new THREE.Color(P.color);
+  const ft = canTex(512, 512, (g, w, h) => { g.fillStyle = '#23263a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2f3350'; g.lineWidth = 3; for (let v = 0; v <= w; v += 64) { g.beginPath(); g.moveTo(v, 0); g.lineTo(v, h); g.stroke(); g.beginPath(); g.moveTo(0, v); g.lineTo(w, v); g.stroke(); } });
+  ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 8, D / 8);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: ft, roughness: .6, metalness: .1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = RY; floor.receiveShadow = true; INT.g.add(floor);
+  const wallM = new THREE.MeshStandardMaterial({ color: 0x1a1d2c, roughness: .9 });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallM); back.position.set(0, RY + H / 2, -D / 2); INT.g.add(back);
+  [-1, 1].forEach(s => { const w = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallM); w.rotation.y = -s * Math.PI / 2; w.position.set(s * W / 2, RY + H / 2, 0); INT.g.add(w);
+    const sky = canTex(512, 128, (g, w2, h2) => { const gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, '#0b1240'); gr.addColorStop(1, '#5a2f5a'); g.fillStyle = gr; g.fillRect(0, 0, w2, h2);
+      for (let x = 0; x < w2; x += 18 + Math.random() * 20) { const bh = 30 + Math.random() * 80, bw = 14 + Math.random() * 18; g.fillStyle = '#0d0f1e'; g.fillRect(x, h2 - bh, bw, bh); g.fillStyle = '#ffd98a';
+        for (let yy = h2 - bh + 5; yy < h2 - 4; yy += 7) for (let xx = x + 3; xx < x + bw - 3; xx += 5) if (Math.random() < .35) g.fillRect(xx, yy, 2, 3); } });
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(D - 4, 3.6), new THREE.MeshBasicMaterial({ map: sky })); win.rotation.y = -s * Math.PI / 2; win.position.set(s * (W / 2 - .05), RY + 5.6, 0); INT.g.add(win); });
+  const neon = new THREE.MeshBasicMaterial({ color: pc });
+  [[0, -D / 2 + .08, W, 0], [-W / 2 + .08, 0, D, 1], [W / 2 - .08, 0, D, 1]].forEach(([x, z, L, r]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(r ? .12 : L, .14, r ? L : .12), neon); b.position.set(x, RY + H - .2, z); INT.g.add(b);
+    const b2 = b.clone(); b2.position.y = RY + .1; INT.g.add(b2); });
+  // katta ekran: loyiha holati
+  const oc = list.reduce((s, [a]) => s + (a.ochiq || []).length, 0), td = list.reduce((s, [a]) => s + a.items.length, 0);
+  const st = canTex(1024, 470, (g, w, h) => { g.fillStyle = '#070914'; g.fillRect(0, 0, w, h); g.fillStyle = P.color; g.fillRect(0, 0, w, 10);
+    g.font = '900 78px Segoe UI, Arial'; g.fillStyle = '#ffffff'; g.fillText(P.name.toUpperCase(), 40, 110);
+    g.font = '600 34px Segoe UI, Arial'; g.fillStyle = '#a9a6d6'; g.fillText(isHQ ? 'Bosh boshqaruv · Jarvis' : 'P.M. ishlarni agentlarga taqsimlaydi', 40, 165);
+    [[list.length, 'agent'], [td, 'bugun ish'], [oc, 'ochiq vazifa']].forEach(([v, l], q) => { const x = 40 + q * 320; g.fillStyle = '#ffffff10'; g.fillRect(x, 205, 290, 150);
+      g.font = '900 84px Segoe UI, Arial'; g.fillStyle = q === 2 && v ? '#3dff9a' : P.color; g.fillText(String(v), x + 24, 305); g.font = '600 30px Segoe UI, Arial'; g.fillStyle = '#d6d4f2'; g.fillText(l, x + 24, 342); });
+    g.font = '600 28px Segoe UI, Arial'; g.fillStyle = '#8f8cc0'; g.fillText('Buyruq yo\'li: Boss → Jarvis → P.M. → agentlar', 40, 420); });
+  const scrW = Math.min(14, W - 14);
+  const big = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrW * 470 / 1024), new THREE.MeshBasicMaterial({ map: st })); big.position.set(-3, RY + 5.4, -D / 2 + .14); INT.g.add(big);
+  const bf = new THREE.Mesh(new THREE.BoxGeometry(scrW + .4, scrW * 470 / 1024 + .4, .1), M(0x0a0a10)); bf.position.set(-3, RY + 5.4, -D / 2 + .01); INT.g.add(bf);
+  // yorug'lik
+  [[-W / 4, D / 8], [W / 4, D / 8], [0, D / 5]].forEach(([x, z]) => { const l = new THREE.PointLight(0xfff1dd, 140, 70, 1.4); l.position.set(x, RY + 9, z); INT.g.add(l);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(4, .12, .6), new THREE.MeshBasicMaterial({ color: 0xfff6e0 })); lamp.position.set(x, RY + 9.4, z); INT.g.add(lamp); });
+  const sl = new THREE.PointLight(pc, 80, 30, 1.6); sl.position.set(-3, RY + 6, -D / 2 + 4); INT.g.add(sl);
+  // P.M. ekran yonida turadi
+  if (pm) addPM(pm[0], pm[1], scrW / 2 + 1.5, -D / 2 + 3.2, D);
+  rest.forEach(([a, i], q) => { const r = Math.floor(q / cols), c = q % cols, inRow = Math.min(cols, n - r * cols);
+    addDesk(a, i, (c - (inRow - 1) / 2) * SX, -D / 2 + 9.5 + r * SZ); });
+  if (isHQ) { // majlis stoli: 3 loyiha P.M.lari uchun
+    const tz = D / 2 - 6.5; const t = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, .2, 40), M(0x3a2c22, { roughness: .4 })); t.position.set(0, RY + 1.9, tz); INT.g.add(t);
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(.4, .7, 1.9, 16), M(0x222222)); lg.position.set(0, RY + .95, tz); INT.g.add(lg);
+    const seats = [['#3b82f6', 'Jarvis'], ...Object.values(D0.PR).map(p => [p.color, p.name + ' P.M.'])];
+    seats.forEach(([c, nm], q) => { const ang = q / seats.length * Math.PI * 2 + .4, x = Math.cos(ang) * 4.6, z = tz + Math.sin(ang) * 4.6;
+      const ch = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35 })); ch.position.set(x, RY + .6, z); INT.g.add(ch); });
+    const ms = sign('<b style="--c:#ffcf6b"><s></s>🏛 Majlis stoli</b><small>Jarvis + 3 loyiha P.M.</small>', 'sign desk'); ms.position.set(0, RY + 4.2, tz); ms.element.onclick = () => openMajlis(); INT.g.add(ms);
+  }
+  return { W, D, rows, P, n: list.length };
+}
+function enterBuilding(k, focusI) {
+  const go = () => {
+    if (!INT.save) INT.save = { p: camera.position.clone(), t: controls.target.clone(), fog: scene.fog, bg: scene.background, ar: controls.autoRotate };
+    if (!INT.on) { INT.hidden = []; scene.traverse(o => { if (o.isCSS2DObject && o.visible) { o.visible = false; INT.hidden.push(o); } }); }
+    if (INT.g) clearRoom(); const R = buildRoom(k); INT.on = true; INT.k = k; scene.fog = null; scene.background = new THREE.Color(0x05060f);
+    controls.autoRotate = false; $('rot').classList.remove('on');
+    Object.assign(controls, { minDistance: 6, maxDistance: 70, maxPolarAngle: 1.32, minAzimuthAngle: -1.05, maxAzimuthAngle: 1.05 });
+    const port = innerWidth < innerHeight;
+    const hx = k === 'hq' ? 9 : 0; camera.position.set(0, RY + (port ? 24 : 15) + R.rows * 2.5 + hx * .6, R.D / 2 + (port ? 21 : 15) + hx); controls.target.set(0, RY + 1.5, port ? -1 : -2); fly = null;
+    $('intt').innerHTML = `<b style="color:${R.P.color}">${esc(R.P.name)}</b> binosi ichida · ${R.n} agent`; document.body.classList.add('inside');
+    if (focusI != null && INT.desks[focusI]) setTimeout(() => flyTo(INT.desks[focusI].clone(), 13), 150);
+  };
+  closeSheet(); fade(go);
+}
+function clearRoom() {
+  if (!INT.g) return; scene.remove(INT.g);
+  INT.g.traverse(o => { if (o.isCSS2DObject) o.element.remove(); if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  INT.g = null; INT.bots = []; INT.scr = []; INT.desks = {};
+}
+function exitBuilding(now) {
+  const go = () => { clearRoom(); const S = INT.save; INT.on = false; INT.k = null; INT.save = null;
+    if (S) { camera.position.copy(S.p); controls.target.copy(S.t); scene.fog = S.fog; scene.background = S.bg; }
+    INT.hidden.forEach(o => o.visible = true); INT.hidden = []; loop.far = undefined; fly = null;
+    Object.assign(controls, { minDistance: 18, maxDistance: 300, maxPolarAngle: 1.42, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity });
+    document.body.classList.remove('inside'); };
+  if (!INT.on) return; closeSheet(); now ? go() : fade(go);
+}
+function tickInterior(dt, T) {
+  INT.bots.forEach(b => {
+    if (b.pm) { b.arms[0].rotation.x = -.6 + Math.sin(T * 1.6) * .35; b.arms[1].rotation.x = Math.sin(T * 1.1) * .1; b.head.rotation.y = Math.sin(T * .7) * .5; }
+    else if (b.active) { b.arms[0].rotation.x = Math.sin(T * 16 + b.p) * .18; b.arms[1].rotation.x = Math.sin(T * 16 + b.p + 1.7) * .18; b.head.rotation.y = Math.sin(T * .9 + b.p) * .25; b.head.position.y = 2.75 + Math.sin(T * 8 + b.p) * .03; }
+    else { b.head.rotation.x = .3 + Math.sin(T * .5 + b.p) * .05; b.arms[0].rotation.x = b.arms[1].rotation.x = .5; }
+    b.tip.visible = b.busy ? Math.sin(T * 6 + b.p) > 0 : true;
+    if (b.ring) { b.ring.position.y = 4.1 + Math.sin(T * 3 + b.p) * .25; b.ring.rotation.z = T; }
+  });
+  INT.scr.forEach(s => { s.tex.offset.y -= dt * s.sp; });
+}
+$('exitb').onclick = () => exitBuilding();
+
+// ================= JARVIS OVOZ (Siri kabi) =================
+const DBG = new URLSearchParams(location.search).get('ovoztest');
+const VO = { on: false, ws: null, ctxIn: null, ctxOut: null, stream: null, node: null, playT: 0, srcs: [], tasks: [], log: [] };
+const VWORK = `class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.b=[];this.acc=0}
+process(i){const ch=i[0][0];if(!ch)return true;let s=0;for(let k=0;k<ch.length;k++)s+=ch[k]*ch[k];this.port.postMessage({lv:Math.sqrt(s/ch.length)});
+for(this.acc;this.acc<ch.length;this.acc+=this.r)this.b.push(ch[Math.floor(this.acc)]);this.acc-=ch.length;
+if(this.b.length>=1600){const o=new Int16Array(this.b.length);for(let k=0;k<this.b.length;k++){const v=Math.max(-1,Math.min(1,this.b[k]));o[k]=v<0?v*32768:v*32767}this.port.postMessage({pcm:o.buffer},[o.buffer]);this.b=[]}return true}}
+registerProcessor('p',P)`;
+function vState(s, t) { $('vbtn').className = 'vbtn ' + s; $('vlab').textContent = t; }
+function vSay(who, t) { if (DBG) console.log('SAY', who, t); const L = VO.log, last = L[L.length - 1]; if (last && last[0] === who && !VO.nt) last[1] += t; else L.push([who, t]); VO.nt = false;
+  $('vsub').innerHTML = L.slice(-2).map(([w, x]) => `<p class="${w === 'Jarvis' ? 'j' : w === 'Boss' ? 'b' : 't'}"><b>${esc(w)}:</b> ${esc(x.length > 170 ? '…' + x.slice(-170) : x)}</p>`).join(''); $('vsub').classList.add('on'); }
+async function vToken() {
+  const k = await getKey(); if (!k) throw new Error("Kalit yo'q. Shaharni Jarvis yuborgan tugma orqali oching.");
+  const j = await (await fetch('../qongiroq/token-shahar.enc.json?v=' + Date.now())).json();
+  const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']);
+  const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(j.iv) }, key, b64(j.ct))));
+  if (new Date(d.exp) < new Date()) throw new Error("Ovoz kaliti eskirgan. Jarvisga Telegramda 'ovoz kaliti' deb yozing."); return d;
+}
+const JOY = { glavniy_ofis: 'hq', unimeb: 'unimeb', brend: 'brend', youtube: 'yt' };
+function agentLine(a) { const oc = a.ochiq || [];
+  return `${a.name} (${a.role}): bugun ${a.items.length} ish${a.items.length ? ', oxirgisi: ' + short(a.items[a.items.length - 1][1]) : ''}${oc.length ? '; ochiq vazifa: ' + oc.map(v => v[1]).join(' | ') : ''}`; }
+function projInfo(k) { return D0.agents.filter(a => (a.proj || 'hq') === k).map(agentLine).join('\n'); }
+function cityContext() {
+  const pr = [['hq', 'Glavniy ofis'], ...Object.values(D0.PR).map(p => [p.key, p.name])];
+  let s = `SHAHAR HOLATI (${D0.updated}): ${D0.agents.length} agent, bugun ${D0.total} ish, jami ${D0.jami_all || D0.total}.\n`;
+  pr.forEach(([k, n]) => { s += `\n[${n}]\n` + projInfo(k) + '\n'; });
+  const ak = (D0.akademiya || {}).agentlar || {}; const ok = Object.values(ak).reduce((x, v) => x + (v.holat || []).filter(h => h === 'ok').length, 0);
+  s += `\n[Akademiya] ${Object.keys(ak).length} agent o'qiydi, ${ok} bosqich o'tilgan.`;
+  if (s.length > 7000) s = s.slice(0, 7000) + '…';
+  return s + "\n\nBoss hozir shaharni ochib, mikrofon tugmasini bosdi. Juda qisqa (1 jumla) salomlash va nima ko'rsatish yoki qilish kerakligini so'ra.";
+}
+function agentByName(nm) { nm = String(nm || '').toLowerCase().trim(); let i = D0.agents.findIndex(a => a.name.toLowerCase() === nm);
+  if (i < 0) i = D0.agents.findIndex(a => a.name.toLowerCase().includes(nm) || nm.includes(a.name.toLowerCase())); return i; }
+function doTool(f) {
+  const a = f.args || {}; if (DBG) console.log('TOOL', f.name, JSON.stringify(a));
+  if (f.name === 'korsat') {
+    const j = a.joy; if (INT.on) exitBuilding(true);
+    if (j === 'majlis') { openMajlis(); return { natija: "majlis zali ko'rsatildi", malumot: D0.agents.filter(x => x.key.endsWith('_pm') || x.key === 'jarvis').map(agentLine).join('\n') }; }
+    if (j === 'akademiya') { openAcademy(); const ak = (D0.akademiya || {}).agentlar || {};
+      return { natija: "akademiya ko'rsatildi", malumot: Object.entries(ak).map(([k, v]) => k + ': ' + (v.holat || []).join(',')).join('; ').slice(0, 2500) }; }
+    if (j === 'umumiy' || !JOY[j]) { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: HOMET.clone() }; return { natija: "butun shahar ko'rsatildi" }; }
+    openProject(JOY[j]); return { natija: "ko'rsatildi", malumot: projInfo(JOY[j]) };
+  }
+  if (f.name === 'ichkariga_kir') { const k = JOY[a.loyiha] || 'hq'; enterBuilding(k); return { natija: 'binoga kirildi, agentlar ekranda', malumot: projInfo(k) }; }
+  if (f.name === 'agentni_korsat') { const i = agentByName(a.agent); if (i < 0) return { natija: 'agent topilmadi' };
+    const ag = D0.agents[i], k = ag.proj || 'hq';
+    if (INT.on && INT.k === k && INT.desks[i]) { closeSheet(); flyTo(INT.desks[i].clone(), 13); } else enterBuilding(k, i);
+    const ak = ((D0.akademiya || {}).agentlar || {})[ag.key] || {};
+    return { natija: "agent stoli ko'rsatildi", malumot: agentLine(ag) + `\nbugungi ishlar: ${ag.items.slice(-5).map(t => t[0] + ' ' + short(t[1])).join(' | ') || 'yo\'q'}\nakademiya: ${(ak.holat || []).join(',') || '-'} ${ak.izoh || ''}` }; }
+  if (f.name === 'chiqish') { exitBuilding(); closeSheet(); return { natija: 'shaharga qaytildi' }; }
+  if (f.name === 'vazifa_yoz') { VO.tasks.push(a); vSay('📌 ' + (a.agent || 'Jarvis'), a.matn || ''); $('vcnt').textContent = VO.tasks.length; $('vcnt').style.display = 'grid';
+    return { natija: "yozildi. Suhbat tugagach Boss 'Jarvisga yuborish' tugmasini bosadi va topshiriq bajariladi." }; }
+  return { natija: "noma'lum funksiya" };
+}
+function vPlay(buf) { const C = VO.ctxOut; if (!C) return; const i16 = new Int16Array(buf), f = new Float32Array(i16.length); for (let k = 0; k < i16.length; k++) f[k] = i16[k] / 32768;
+  const b = C.createBuffer(1, f.length, 24000); b.copyToChannel(f, 0); const s = C.createBufferSource(); s.buffer = b; s.connect(C.destination);
+  const now = C.currentTime; if (VO.playT < now) VO.playT = now + .05; s.start(VO.playT); VO.playT += b.duration; VO.srcs.push(s);
+  vState('speak', 'Jarvis gapiryapti'); s.onended = () => { VO.srcs = VO.srcs.filter(x => x !== s); if (!VO.srcs.length && VO.on) vState('listen', 'Tinglayapman...'); }; }
+async function vStart() {
+  if (VO.on) return; VO.on = true; VO.tasks = []; VO.log = []; $('vcnt').style.display = 'none';
+  vState('wait', 'Ulanmoqda...');
+  try { VO.ctxOut = new AudioContext({ sampleRate: 24000 }); VO.ctxOut.resume(); } catch (e) {}
+  try { VO.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) { vFail("Mikrofonga ruxsat berilmadi."); return; }
+  let T; try { T = await vToken(); } catch (e) { vFail(e.message); return; }
+  VO.ctxIn = new AudioContext(); await VO.ctxIn.audioWorklet.addModule(URL.createObjectURL(new Blob([VWORK], { type: 'text/javascript' })));
+  VO.node = new AudioWorkletNode(VO.ctxIn, 'p'); VO.ctxIn.createMediaStreamSource(VO.stream).connect(VO.node);
+  const ws = VO.ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(T.token));
+  ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/' + T.model } }));
+  VO.node.port.onmessage = e => {
+    if (e.data.lv !== undefined) { $('vbtn').style.setProperty('--lv', 1 + Math.min(.4, e.data.lv * 5)); return; }
+    if (ws.readyState === 1 && ws.live) { const u = new Uint8Array(e.data.pcm); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+      ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(bin), mimeType: 'audio/pcm;rate=16000' } } })); }
+  };
+  ws.onmessage = async e => {
+    const j = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text());
+    if (j.setupComplete) { ws.live = true; vState('listen', 'Tinglayapman...'); try { tg.HapticFeedback.notificationOccurred('success'); } catch (x) {}
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: cityContext() }] }], turnComplete: true } })); }
+    const sc = j.serverContent;
+    if (sc) { ((sc.modelTurn || {}).parts || []).forEach(p => { if (p.inlineData && p.inlineData.data) { const b = atob(p.inlineData.data), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); vPlay(u.buffer); } });
+      if (sc.inputTranscription && sc.inputTranscription.text) vSay('Boss', sc.inputTranscription.text);
+      if (sc.outputTranscription && sc.outputTranscription.text) vSay('Jarvis', sc.outputTranscription.text);
+      if (sc.turnComplete) VO.nt = true;
+      if (sc.interrupted) { VO.srcs.forEach(s => { try { s.stop(); } catch (x) {} }); VO.srcs = []; VO.playT = 0; vState('listen', 'Tinglayapman...'); } }
+    if (j.toolCall) { const res = (j.toolCall.functionCalls || []).map(f => { let r; try { r = doTool(f); } catch (x) { r = { natija: 'xato: ' + x.message }; } return { id: f.id, name: f.name, response: r }; });
+      ws.send(JSON.stringify({ toolResponse: { functionResponses: res } })); }
+    if (j.goAway) vSay('ℹ', "Sessiya tugayapti, tugmani qayta bosing.");
+  };
+  ws.onerror = () => vFail("Aloqa xatosi. Internetni tekshiring.");
+  ws.onclose = () => { if (VO.on) vStop(); };
+}
+function vFail(m) { vSay('⚠', m); vStop(true); }
+function vStop(silent) {
+  if (!VO.on) return; VO.on = false;
+  try { VO.ws && VO.ws.close(); } catch (e) {} try { VO.stream && VO.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { VO.ctxIn && VO.ctxIn.close(); VO.ctxOut && VO.ctxOut.close(); } catch (e) {}
+  VO.ws = VO.ctxIn = VO.ctxOut = VO.stream = VO.node = null; VO.srcs = []; VO.playT = 0; vState('', 'Jarvis');
+  setTimeout(() => $('vsub').classList.remove('on'), silent ? 6000 : 2500);
+  if (VO.tasks.length) vSend();
+}
+function vSend() {
+  const lines = VO.log.filter(([w]) => w === 'Boss' || w === 'Jarvis').map(([w, t]) => w + ': ' + t.trim());
+  const tk = '\n\n📌 Topshiriqlar:\n' + VO.tasks.map((t, i) => `${i + 1}. Vazifa -> ${t.agent || 'Jarvis'}: ${t.matn || ''}${t.muddat ? ' (muddat ' + t.muddat + ')' : ''}`).join('\n');
+  let sz = lines.join('\n'); const room = 3500 - tk.length; if (sz.length > room) sz = '…' + sz.slice(sz.length - room);
+  const txt = '🎙 Shahardagi suhbat:\n' + sz + tk; sheet.style.setProperty('--c', '#3b82f6');
+  sheet.innerHTML = `<div class="sh"><div class="av">J</div><div><b>Suhbat tugadi</b><small>${VO.tasks.length} ta topshiriq yozildi</small></div><button class="x" id="cx">✕</button></div>
+  <ul>${VO.tasks.map(t => `<li><b>${esc(t.agent || 'Jarvis')}</b>${esc(t.matn || '')}</li>`).join('')}</ul>
+  <button class="go" id="vgo" style="width:100%;border:0;background:#3b82f6">Jarvisga yuborish</button><div class="hint">Chat ochiladi, matn tayyor turadi: yuborish tugmasini bosing.</div>`;
+  $('cx').onclick = closeSheet; sheet.classList.add('open');
+  $('vgo').onclick = async () => { try { await navigator.clipboard.writeText(txt); } catch (e) {} const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(txt);
+    try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } };
+}
+$('vbtn').onclick = () => VO.on ? vStop() : vStart();
+
+load().then(d => { build(d); $('msg').remove(); loop(); const q = new URLSearchParams(location.search).get('ichki'); if (q) setTimeout(() => enterBuilding(q), 300);
+  if (DBG) setTimeout(async () => { await vStart(); const iv = setInterval(() => { if (VO.ws && VO.ws.live) { clearInterval(iv); setTimeout(() => VO.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: DBG }] }], turnComplete: true } })), 5000); } }, 300); if (new URLSearchParams(location.search).has('ovozstop')) setTimeout(() => vStop(), 26000); }, 500); }).catch(e => { $('msg').textContent = e.message || String(e); });
+setInterval(() => { if (VO.on || INT.on) return; load().then(d => { if (D0 && (d.updated !== D0.updated || d.total !== D0.total)) location.reload(); }).catch(() => {}); }, 60000);
 </script></body></html>
