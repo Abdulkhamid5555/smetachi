@@ -224,7 +224,7 @@ function hq() {
   const spire = new THREE.Mesh(new THREE.CylinderGeometry(.12, .4, 9, 8), M(0xffe2a0, { emissive: 0xffc04a, emissiveIntensity: 1 })); spire.position.set(X, 52, Z); scene.add(spire);
   const pl = new THREE.PointLight(0xffb52e, 400, 70, 1.6); pl.position.set(X, 46, Z); scene.add(pl);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 3.5, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false })); beam.position.set(X, 80, Z); scene.add(beam);
-  const s = sign('UNIMEB', 'hq'); s.position.set(X, 62, Z); scene.add(s);
+  const s = sign('GLAVNIY OFIS', 'hq'); s.position.set(X, 62, Z); scene.add(s);
   return crown;
 }
 const crown = hq();
@@ -370,7 +370,7 @@ function loop() {
   moveCars(dt); tvLights.forEach((l, k) => { l.visible = Math.sin(T * 2.4 + k * .6) > -.2; });
   buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
   arcs.forEach(a => { a.t = (a.t + dt * .35) % 1; a.dot.position.copy(a.cv.getPoint(a.t)); });
-  { const far = camera.position.distanceTo(controls.target) > 150; if (far !== loop.far) { loop.far = far; miniLabels.forEach(l => { l.element.style.display = far ? 'none' : ''; }); } }
+  { const far = camera.position.distanceTo(controls.target) > 150; if (far !== loop.far) { loop.far = far; miniLabels.forEach(l => { l.visible = !far; }); } }
   crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
 }
