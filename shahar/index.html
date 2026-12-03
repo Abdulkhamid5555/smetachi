@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AI agentlar shahri</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05060f;font-family:Inter,Segoe UI,Arial,sans-serif;color:#eef}
+#c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lbl{position:fixed;inset:0;pointer-events:none}
+header{position:fixed;left:0;right:0;top:0;z-index:3;padding:12px 14px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+h1{font-size:16px}h1 b{color:#ffcf6b}.sub{font-size:11px;color:#a9a6d6;margin-top:2px}
+.kpi{display:flex;gap:5px}.k{background:#0d0e22cc;border:1px solid #ffcf6b44;border-radius:10px;padding:4px 7px;text-align:center;min-width:44px;backdrop-filter:blur(6px)}
+.k b{display:block;font-size:15px;color:#ffe2a0}.k small{font-size:9px;color:#b9b6e6}
+.ticker{position:fixed;z-index:3;left:12px;right:12px;top:58px;height:26px;overflow:hidden;border-radius:9px;background:#0d0e22cc;border:1px solid #ffffff1c;font-size:11px;color:#d9d6ff;display:flex;align-items:center;backdrop-filter:blur(6px)}
+.ticker .live{flex:0 0 auto;padding:0 8px;height:100%;display:flex;align-items:center;gap:5px;background:#ff3b6b;color:#fff;font-weight:800;font-size:10px}
+.ticker .w{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+.ticker .run{white-space:nowrap;display:inline-block;padding-left:12px;animation:tick 80s linear infinite}
+.ticker .run span{margin-right:28px}.ticker .run b{margin-right:5px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ctl{position:fixed;right:12px;top:96px;z-index:4;display:flex;flex-direction:column;gap:6px}
+.ctl button,.ctl a{width:38px;height:38px;border-radius:11px;border:1px solid #ffffff33;background:#16163acc;color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center;text-decoration:none;backdrop-filter:blur(6px)}
+.ctl .on{background:#c98a1e}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;background:linear-gradient(transparent,#05060fcc 40%)}
+.dock{display:flex;gap:6px;overflow-x:auto;padding:6px;background:#0d0e22cc;border:1px solid #ffffff22;border-radius:16px;backdrop-filter:blur(8px)}
+.dock button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:8px 11px;background:#ffffff10;color:#eef;font-size:12px;font-weight:600}
+.dock button i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.sign{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:auto;cursor:pointer}
+.sign b{font-size:12px;font-weight:800;color:#fff;background:#0b0c1ee6;border:1px solid var(--c);box-shadow:0 0 12px var(--c);border-radius:99px;padding:3px 10px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.sign b s{text-decoration:none;width:7px;height:7px;border-radius:50%;background:#3ef08a;box-shadow:0 0 6px #3ef08a}.sign.off b s{background:#777;box-shadow:none}
+.sign small{font-size:10px;color:#ffe9b8;text-shadow:0 1px 4px #000;white-space:nowrap}
+.hq{font-size:15px;font-weight:900;letter-spacing:3px;color:#ffe2a0;text-shadow:0 0 12px #ffb52e,0 2px 6px #000;white-space:nowrap}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:76%;background:#101126;border-top:2px solid var(--c);border-radius:20px 20px 0 0;padding:16px;transform:translateY(105%);transition:.28s;overflow:auto}
+.sheet.open{transform:none}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.av{width:40px;height:40px;border-radius:12px;background:var(--c);display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:0 0 14px var(--c)}
+.sh b{font-size:16px}.sh small{display:block;color:#a9a6d6;font-size:12px}.x{margin-left:auto;background:#ffffff14;border:0;color:#fff;width:32px;height:32px;border-radius:10px;font-size:16px}
+.st{display:flex;gap:6px;margin:6px 0 10px}.st div{flex:1;background:#ffffff0c;border-radius:10px;padding:7px;text-align:center}.st b{display:block;font-size:17px;color:var(--c)}.st small{font-size:10px;color:#a9a6d6}
+.sheet h3{font-size:12px;color:#a9a6d6;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.sheet li{list-style:none;padding:8px 0;border-top:1px solid #ffffff12;font-size:13px;line-height:1.45;color:#d6d4f2}.sheet li b{color:var(--c);margin-right:6px}
+.stg{display:flex;gap:4px;margin-top:4px}.stg span{flex:1;font-size:10px;text-align:center;padding:6px 2px;border-radius:8px;background:#ffffff0d;color:#8f8cc0;border:1px dashed #ffffff22}
+.wr{margin-top:8px;display:flex;gap:8px}.wr textarea{flex:1;min-height:44px;max-height:120px;border-radius:12px;border:1px solid #ffffff2a;background:#0a0b1c;color:#fff;padding:10px;font:13px inherit;resize:vertical}
+.wr button{border:0;border-radius:12px;padding:0 16px;background:var(--c);color:#fff;font-weight:800}
+.hint{font-size:11px;color:#8f8cc0;margin-top:6px}
+.go{display:block;margin-top:12px;text-align:center;padding:10px;border-radius:12px;background:#ffffff12;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:9;background:#05060f;color:#cfcdf0;font-size:14px}
+</style></head><body>
+<canvas id="c3d"></canvas><div id="lbl"></div>
+<div id="msg" class="msg">Shahar yuklanmoqda...</div>
+<header><div><h1>AI agentlar <b>shahri</b></h1><div class="sub" id="sub"></div></div>
+<div class="kpi"><div class="k"><b id="k1">0</b><small>agent</small></div><div class="k"><b id="k2">0</b><small>jami ish</small></div><div class="k"><b id="k3">0</b><small>bugun</small></div></div></header>
+<div class="ticker"><div class="live">LIVE</div><div class="w"><div class="run" id="run"></div></div></div>
+<div class="ctl"><button id="zin">+</button><button id="zout">−</button><button id="rot" class="on">⟳</button><button id="zre">⌂</button><a id="tooff" href="../ofis/" title="Ofis">🏢</a></div>
+<nav><div class="dock" id="dock"></div></nav>
+<div class="sheet" id="sheet"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0d0e22'); tg.setBackgroundColor('#05060f'); tg.disableVerticalSwipes(); } catch (e) {} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const short = t => { t = String(t); return t.length > 80 ? t.slice(0, 78) + '…' : t; };
+function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function getKey() {
+  return new Promise(r => {
+    const m = (location.hash + '&' + location.search).match(/[#&?]k=([\w-]{20,})/);
+    if (m) { try { localStorage.setItem('ofisK', m[1]); } catch (e) {} try { tg.CloudStorage.setItem('ofisKey', m[1]); } catch (e) {} return r(m[1]); }
+    try { const l = localStorage.getItem('ofisK'); if (l) return r(l); } catch (e) {}
+    let done = false; setTimeout(() => { if (!done) r(null); }, 2500);
+    try { tg.CloudStorage.getItem('ofisKey', (e, v) => { done = true; r(v || null); }); } catch (e) { r(null); }
+  });
+}
+async function load() {
+  const k = await getKey(); if (!k) throw new Error("Kalit yo'q. Shaharni Jarvis yuborgan tugma orqali oching.");
+  const j = await (await fetch('../ofis/data.enc.json?v=' + Date.now())).json();
+  const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(j.iv) }, key, b64(j.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+// k= ni ofis havolasiga ham uzatamiz
+{ const m = (location.hash).match(/k=([\w-]{20,})/); if (m) $('tooff').href = '../ofis/#k=' + m[1]; }
+
+// ---------- sahna ----------
+const canvas = $('c3d');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+const lr = new CSS2DRenderer({ element: $('lbl') });
+const scene = new THREE.Scene();
+{ const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#0b1240'); gr.addColorStop(.55, '#2a1a4a'); gr.addColorStop(.8, '#7a3b52'); gr.addColorStop(1, '#e0864a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
+scene.fog = new THREE.Fog(0x1a1438, 90, 210);
+{ const sg = new THREE.BufferGeometry(), p = []; for (let i = 0; i < 500; i++) { const a = Math.random() * 6.28, r = 170 + Math.random() * 30, y = 40 + Math.random() * 110; p.push(Math.cos(a) * r, y, Math.sin(a) * r); }
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .7, fog: false }))); }
+scene.add(new THREE.HemisphereLight(0x8a90ff, 0x1a1020, .7));
+const moon = new THREE.DirectionalLight(0xffd2a8, 1.1); moon.position.set(-60, 80, 40); moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, far: 260 }); scene.add(moon);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o });
+
+const camera = new THREE.PerspectiveCamera(42, 1, .5, 600);
+const HOME = new THREE.Vector3(88, 82, 112); camera.position.copy(HOME);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 12, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.42; controls.minDistance = 18; controls.maxDistance = 190;
+controls.autoRotate = true; controls.autoRotateSpeed = .35;
+
+// yer, yo'llar
+const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 64), M(0x15161f, { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const ROADS = [];
+function road(x, z, w, l, rot) { const r = new THREE.Mesh(new THREE.PlaneGeometry(w, l), M(0x24252f, { roughness: .9 })); r.rotation.x = -Math.PI / 2; r.rotation.z = rot || 0; r.position.set(x, .02, z); r.receiveShadow = true; scene.add(r);
+  for (let i = -l / 2 + 2; i < l / 2; i += 5) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.25, 2), new THREE.MeshBasicMaterial({ color: 0xe8d9a0 })); s.rotation.x = -Math.PI / 2; s.rotation.z = rot || 0;
+    const d = new THREE.Vector3(0, 0, i).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot || 0); s.position.set(x + d.x, .04, z + d.z); scene.add(s); } }
+for (const v of [-34, 0, 34]) { road(v, 0, 6, 200); road(0, v, 6, 200, Math.PI / 2); ROADS.push(['x', v], ['z', v]); }
+// markaz maydoni
+const plaza = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, .3, 48), M(0x3a3446, { roughness: .6 })); plaza.position.y = .15; plaza.receiveShadow = true; scene.add(plaza);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(13, .15, 8, 80), new THREE.MeshBasicMaterial({ color: 0xffb52e })); ring.rotation.x = Math.PI / 2; ring.position.y = .35; scene.add(ring);
+
+// deraza teksturasi
+function winTex(col, lit) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#0c0d18'; g.fillRect(0, 0, 128, 256);
+  for (let y = 6; y < 256; y += 16) for (let x = 6; x < 128; x += 16) { const on = Math.random() < lit; g.fillStyle = on ? (Math.random() < .5 ? col : '#ffe3a3') : '#1a1c2c'; g.globalAlpha = on ? .45 + Math.random() * .4 : 1; g.fillRect(x, y, 10, 10); }
+  g.globalAlpha = 1; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function tower(x, z, w, d, h, col, lit, rep) {
+  const t = winTex(col, lit); t.repeat.set(Math.max(1, w / 3.2), Math.max(1, h / 6.5) * (rep || 1));
+  const mat = new THREE.MeshStandardMaterial({ color: 0x2a2d3d, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .55, roughness: .5, metalness: .3 });
+  const top = M(0x1c1e2a);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mat, mat, top, top, mat, mat]); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+}
+// fon binolari
+const ACX = -51, ACZ = -51;
+const SLOTS = [[-17, -17], [17, -17], [17, 17], [-17, 17], [-51, 0], [51, 0], [0, -51], [0, 51]];
+const occupied = (x, z) => Math.hypot(x, z) < 16 || ROADS.some(([a, v]) => Math.abs((a === 'x' ? x : z) - v) < 6) || [...SLOTS, [ACX, ACZ]].some(([sx, sz]) => Math.abs(x - sx) < 13 && Math.abs(z - sz) < 13);
+for (let i = 0; i < 190; i++) { const x = (Math.random() - .5) * 200, z = (Math.random() - .5) * 200; if (Math.hypot(x, z) > 100 || occupied(x, z) || (Math.abs(x) < 40 && Math.abs(z) < 40)) continue;
+  const w = 4 + Math.random() * 5, h = 5 + Math.random() * (Math.hypot(x, z) < 70 ? 26 : 14); tower(x, z, w, w, h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .28); }
+
+const agentsObj = [], buildings = [], cars = [];
+let D0 = null;
+
+function sign(html, cls) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return new CSS2DObject(d); }
+
+function hq() {
+  const g = new THREE.Group();
+  const base = tower(0, 0, 9, 9, 30, '#ffcf6b', .7, 1); base.position.y = 15.3;
+  const mid = tower(0, 0, 6.5, 6.5, 14, '#ffcf6b', .75, 1); mid.position.y = 37.3;
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(4.2, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffc04a, emissive: 0xffa01e, emissiveIntensity: 1.3, metalness: .6, roughness: .25 }));
+  crown.position.y = 44.3; scene.add(crown);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(.12, .4, 9, 8), M(0xffe2a0, { emissive: 0xffc04a, emissiveIntensity: 1 })); spire.position.y = 52; scene.add(spire);
+  const pl = new THREE.PointLight(0xffb52e, 400, 70, 1.6); pl.position.set(0, 46, 0); scene.add(pl);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 3.5, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 80; scene.add(beam);
+  const s = sign('UNIMEB', 'hq'); s.position.set(0, 58, 0); scene.add(s);
+  return crown;
+}
+const crown = hq();
+
+function academy(x, z) {
+  const base = new THREE.Mesh(new THREE.BoxGeometry(22, 1, 12), M(0xd8d2c4)); base.position.set(x, .5, z); base.receiveShadow = true; scene.add(base);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(18, 7, 8), M(0xe9e3d6, { roughness: .6 })); body.position.set(x, 4.5, z); body.castShadow = true; scene.add(body);
+  for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.45, .5, 7, 14), M(0xfaf6ee)); c.position.set(x - 8.4 + i * 2.4, 4.5, z + 5); c.castShadow = true; scene.add(c); }
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 12, 3.4, 4, 1), M(0xb08a4a, { metalness: .4, roughness: .4 })); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .62); roof.position.set(x, 9.7, z); roof.castShadow = true; scene.add(roof);
+  const glow = new THREE.PointLight(0xffe0a0, 120, 30, 1.6); glow.position.set(x, 4, z + 9); scene.add(glow);
+  const s = sign(`<b style="--c:#ffcf6b"><s></s>Akademiya</b><small>agentlar o'qishi · tayyorlanmoqda</small>`, 'sign'); s.position.set(x, 14, z); scene.add(s);
+  s.element.onclick = () => openAcademy();
+  return body;
+}
+
+function building(i, a, jami) {
+  const [x, z] = SLOTS[i]; const col = a.color; const h = 14 + Math.min(34, Math.sqrt(jami) * 4.2);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(14, .4, 14), M(0x2c2b38)); pad.position.set(x, .2, z); pad.receiveShadow = true; scene.add(pad);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(14.2, .1, 14.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); edge.position.set(x, .42, z); scene.add(edge);
+  const b = tower(x, z, 8, 8, h, col, a.items.length ? .78 : .45); b.position.y = h / 2 + .4;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(8.4, .6, 8.4), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.2 })); cap.position.set(x, h + .7, z); scene.add(cap);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), M(0x999999)); ant.position.set(x + 2.5, h + 3, z + 2.5); scene.add(ant);
+  const bl = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3355 })); bl.position.set(x + 2.5, h + 5.1, z + 2.5); scene.add(bl);
+  const pl = new THREE.PointLight(col, 160, 26, 1.7); pl.position.set(x, 3, z + 7); scene.add(pl);
+  const s = sign(`<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(a.role)} · ${jami} ta ish</small>`, 'sign' + (a.items.length ? '' : ' off'));
+  s.position.set(x, h + 7, z); scene.add(s); s.element.onclick = () => openAgent(i);
+  buildings.push({ b, bl, h, x, z, i }); return b;
+}
+
+function car(axis, v, dir, col, sp) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, .7, 2.6), M(col, { metalness: .5, roughness: .4 })); body.position.y = .55; g.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.2, .5, 1.3), M(0x111522, { metalness: .6, roughness: .2 })); top.position.set(0, 1.1, -.1); g.add(top);
+  const hl = new THREE.Mesh(new THREE.BoxGeometry(1.2, .2, .1), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(0, .6, 1.32); g.add(hl);
+  const tl = new THREE.Mesh(new THREE.BoxGeometry(1.2, .2, .1), new THREE.MeshBasicMaterial({ color: 0xff2040 })); tl.position.set(0, .6, -1.32); g.add(tl);
+  scene.add(g); cars.push({ g, axis, v: v + dir * 1.5, dir, t: Math.random() * 200, sp });
+}
+const CC = [0xe8e8f0, 0x2b6cff, 0xff4d4d, 0xffc94a, 0x1d1d26, 0x3ad29f];
+ROADS.forEach(([a, v], k) => { for (let n = 0; n < 3; n++) car(a, v, n % 2 ? 1 : -1, CC[(k * 3 + n) % CC.length], 9 + Math.random() * 7); });
+
+// ---------- panel ----------
+const sheet = $('sheet');
+function closeSheet() { sheet.classList.remove('open'); }
+function openAgent(i) {
+  const a = D0.agents[i], jami = (D0.jami || {})[a.key] || 0; sheet.style.setProperty('--c', a.color);
+  const li = a.items.slice().reverse().slice(0, 8).map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') || '<li>Bugun hali ish yo\'q.</li>';
+  sheet.innerHTML = `<div class="sh"><div class="av">${esc(a.name[0])}</div><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div><button class="x" id="cx">✕</button></div>
+  <div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
+  <h3>Akademiya</h3><div class="stg"><span>Bilim</span><span>Hayotiy topshiriq</span><span>Imtihon</span><span>Tekshiruv</span><span>Zachyot</span></div>
+  <div class="hint">O'qish dasturi hali tayyorlanmoqda — bosqichlar ishga tushgach shu yerda natija chiqadi.</div>
+  <h3>Bugungi ishlar</h3><ul>${li}</ul>
+  <div class="wr"><textarea id="wt" placeholder="${esc(a.name)}ga vazifa yozing..."></textarea><button id="wb">Yubor</button></div>
+  <div class="hint" id="wh">Chat ochiladi: matn yozish joyida turadi — Yuborish tugmasini bosing.</div>
+  <a class="go" id="og" href="${$('tooff').getAttribute('href')}">🏢 Ofisga kirish</a>`;
+  $('cx').onclick = closeSheet; sheet.classList.add('open');
+  $('wb').onclick = async () => { const t = $('wt').value.trim(); if (!t) return; const msg = a.name + ': ' + t;
+    try { await navigator.clipboard.writeText(msg); } catch (e) {}
+    $('wh').style.color = '#ffd166'; $('wh').textContent = "Chat ochiladi — YUBORISH tugmasini bosing. Matn nusxalandi, kerak bo'lsa joylashtiring.";
+    const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1600); };
+  const B = buildings.find(x => x.i === i); if (B) flyTo(new THREE.Vector3(B.x, B.h * .55, B.z), 34 + B.h * .6);
+}
+function openAcademy() {
+  sheet.style.setProperty('--c', '#ffcf6b');
+  sheet.innerHTML = `<div class="sh"><div class="av">A</div><div><b>Agentlar akademiyasi</b><small>har agent o'qib, imtihondan o'tadi</small></div><button class="x" id="cx">✕</button></div>
+  <h3>Bosqichlar</h3><ul><li><b>1</b>Bilim — qoidalar, narxlar, namuna KP va javoblar</li><li><b>2</b>Hayotiy topshiriq — tayyor buyurtmani qayta bajarish</li><li><b>3</b>Imtihon — natija Boss tasdiqlagan javob bilan solishtiriladi</li><li><b>4</b>Tekshiruv — raqamlar, tushib qolgan joylar</li><li><b>5</b>Zachyot — agent ishga qo'yiladi</li></ul>
+  <div class="hint">Holat: tayyorlanmoqda. Haqiqiy natijalar paydo bo'lmaguncha bu yerda soxta raqam ko'rsatilmaydi.</div>`;
+  $('cx').onclick = closeSheet; sheet.classList.add('open'); flyTo(new THREE.Vector3(ACX, 4, ACZ), 40);
+}
+let fly = null;
+function flyTo(target, dist) { controls.autoRotate = false; $('rot').classList.remove('on');
+  const dir = camera.position.clone().sub(controls.target).normalize(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)), q1: target }; }
+$('zin').onclick = () => { camera.position.lerp(controls.target, .25); };
+$('zout').onclick = () => { camera.position.sub(controls.target).multiplyScalar(1.3).add(controls.target); };
+$('rot').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rot').classList.toggle('on', controls.autoRotate); };
+$('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: new THREE.Vector3(0, 12, 0) }; };
+
+function build(d) {
+  D0 = d; const J = d.jami || {};
+  $('k1').textContent = d.agents.length; $('k2').textContent = d.jami_all != null ? d.jami_all : d.total; $('k3').textContent = d.total;
+  d.agents.slice(0, 6).forEach((a, i) => building(i, a, J[a.key] || 0));
+  academy(ACX, ACZ);
+  const dock = $('dock');
+  d.agents.forEach((a, i) => { const b = document.createElement('button'); b.style.setProperty('--c', a.color); b.innerHTML = `<i></i>${esc(a.name)}`; b.onclick = () => openAgent(i); dock.appendChild(b); });
+  const ab = document.createElement('button'); ab.style.setProperty('--c', '#ffcf6b'); ab.innerHTML = '<i></i>Akademiya'; ab.onclick = openAcademy; dock.appendChild(ab);
+  const all = []; d.agents.forEach(a => a.items.forEach(t => all.push([t[0], a, t[1]]))); all.sort((x, y) => x[0] < y[0] ? 1 : -1);
+  const run = all.slice(0, 14).map(([t, a, m]) => `<span><b style="color:${a.color}">${esc(t)} ${esc(a.name)}</b>${esc(short(m))}</span>`).join('') || '<span>Bugun hali ish yo\'q</span>';
+  $('run').innerHTML = run + run;
+  const clk = () => { $('sub').textContent = 'UNIMEB · ' + new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }) + ' · ' + (d.kunlar || 1) + ' kun ishlayapti · yangilandi ' + d.updated; };
+  clk(); setInterval(clk, 30000);
+}
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
+  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(118, 112, 150); camera.position.copy(HOME); resize.done = 1; } }
+addEventListener('resize', resize); resize();
+const clock = new THREE.Clock();
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05), T = clock.elapsedTime;
+  if (fly) { fly.t = Math.min(1, fly.t + dt * 1.2); const e = 1 - Math.pow(1 - fly.t, 3); camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e); if (fly.t >= 1) fly = null; }
+  cars.forEach(c => { c.t += dt * c.sp; const p = ((c.t % 200) + 200) % 200 - 100; const s = c.dir * p;
+    if (c.axis === 'x') { c.g.position.set(c.v, 0, s); c.g.rotation.y = c.dir > 0 ? 0 : Math.PI; } else { c.g.position.set(s, 0, c.v); c.g.rotation.y = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; } });
+  buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
+  crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
+  controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
+}
+load().then(d => { build(d); $('msg').remove(); loop(); }).catch(e => { $('msg').textContent = e.message || String(e); });
+setInterval(() => load().then(d => { if (D0 && (d.updated !== D0.updated || d.total !== D0.total)) location.reload(); }).catch(() => {}), 60000);
+</script></body></html>
