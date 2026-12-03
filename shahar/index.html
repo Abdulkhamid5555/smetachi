@@ -387,7 +387,7 @@ function build(d) {
   const dock = $('dock'); const btn = (txt, col, fn) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.innerHTML = `<i></i>${txt}`; b.onclick = fn; dock.appendChild(b); };
   btn('Glavniy ofis', '#3b82f6', () => openProject('hq'));
   Object.values(PR).forEach(p => btn(esc(p.name), p.color, () => openProject(p.key)));
-  btn('₪ Mijozlar', '#ffb020', openClients); btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
+  btn('💼 Mijozlar', '#ffb020', openClients); btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
   D0.PR = PR;
   const all = []; d.agents.forEach(a => a.items.forEach(t => all.push([t[0], a, t[1]]))); all.sort((x, y) => x[0] < y[0] ? 1 : -1);
   const run = all.slice(0, 14).map(([t, a, m]) => `<span><b style="color:${a.color}">${esc(t)} ${esc(a.name)}</b>${esc(short(m))}</span>`).join('') || '<span>Bugun hali ish yo\'q</span>';
@@ -574,7 +574,7 @@ function openClients() {
       <small>${esc(m.loyiha)}${m.kp ? ` · KP ${som(m.kp)} so'm${m.usd ? ' (' + m.usd + '$)' : ''}` : ''}${m.tolov ? ` · to'landi ${som(m.tolov)}` : ''}</small>
       ${m.keyingi ? `<small style="color:#ffd166">→ ${esc(m.keyingi[0])} (${esc(m.keyingi[1])})</small>` : ''}
       ${m.kp && m.tannarx ? `<small style="color:#8f8cc0">smeta bo'yicha foyda: ${som(m.kp - m.tannarx)} so'm</small>` : ''}</li>`; }).join('') || "<li>Hali mijoz yo'q.</li>";
-  sheet.innerHTML = `<div class="sh"><div class="av">₪</div><div><b>Mijozlar · UNIMEB</b><small>Sotuv menejeri va Moliyachi yuritadi</small></div><button class="x" id="cx">✕</button></div>
+  sheet.innerHTML = `<div class="sh"><div class="av">💼</div><div><b>Mijozlar · UNIMEB</b><small>Sotuv menejeri va Moliyachi yuritadi</small></div><button class="x" id="cx">✕</button></div>
   <div class="st"><div><b>${faol.length}</b><small>faol mijoz</small></div><div><b>${som(kp)}</b><small>KP javob kutmoqda, so'm</small></div><div><b>${som(qarz)}</b><small>mijozlar qarzi, so'm</small></div></div>
   <div class="pipe">${chips}</div><h3>Ro'yxat</h3><ul>${rows}</ul>
   <div class="wr"><textarea id="wt" placeholder="Masalan: Aziz aka kuxnya uchun 5 mln avans berdi"></textarea><button id="wb">Yubor</button></div>
