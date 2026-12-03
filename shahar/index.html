@@ -153,8 +153,9 @@ function tag(txt, x, z, y) { const s = sign(esc(txt), 'dist'); s.position.set(x,
 // joylar
 const HQX = -26, HQZ = -12;              // Tashkent City
 const ACX = -75, ACZ = -35;              // Universitet (Olmazor)
-const PLACE = { smeta: [-60, 45, 'Chilonzor'], brend: [16, -86, 'Yunusobod'], montaj: [68, -30, "Mirzo Ulug'bek"], dizayn: [14, 42, 'Yakkasaroy'], dastur: [50, 15, 'IT Park'] };
-const EXTRA = [[40, 80, 'Mirobod'], [-85, 5, 'Uchtepa'], [75, 60, 'Yashnobod']];
+const PLACE = { smeta: [-60, 45, 'Chilonzor'], brend: [16, -86, 'Yunusobod'], montaj: [68, -30, "Mirzo Ulug'bek"], dizayn: [14, 42, 'Yakkasaroy'], dastur: [50, 15, 'IT Park'],
+  zamer: [-85, 14, 'Uchtepa'], sotuv: [70, 50, 'Yashnobod'], taminot: [88, 18, 'Bektemir'], ishlab: [18, 88, 'Sergeli'], sifat: [40, -75, 'Bodomzor'], moliya: [40, 80, 'Mirobod'] };
+const EXTRA = [[-30, -95, 'Olmazor'], [-95, -15, 'Uchtepa'], [100, -60, 'Qibray']];
 const TV = [-8, -74], IMOM = [-40, -62], CHORSU = [-38, -22];
 const KEEP = [[0, 0, 15], [HQX, HQZ, 16], [ACX, ACZ, 15], [...TV, 9], [...IMOM, 12], [...CHORSU, 10], ...Object.values(PLACE).map(p => [p[0], p[1], 11]), ...EXTRA.map(p => [p[0], p[1], 11])];
 function onRoad(x, z) { const r = Math.hypot(x, z), a = Math.atan2(z, x);
@@ -199,7 +200,7 @@ function minaret(x, z, h) { const m = new THREE.Mesh(new THREE.CylinderGeometry(
 { const [x, z] = CHORSU; dome(x, z, 7, 3); const gl = new THREE.PointLight(0x7fe0ff, 70, 22, 1.6); gl.position.set(x, 4, z + 9); scene.add(gl); tag('Chorsu', x, z, 13); }
 
 // tumanlar nomi
-[['Shayxontohur', -64, -44], ['Olmazor', -96, -60], ['Yunusobod', 30, -100], ['Chilonzor', -70, 62], ["Mirzo Ulug'bek", 85, -45], ['Yakkasaroy', 24, 56], ['Mirobod', 45, 92], ['Uchtepa', -98, 10], ['Yashnobod', 92, 72], ['Tashkent City', HQX - 12, HQZ + 12], ['Anhor', -20, 40]].forEach(([n, x, z]) => tag(n, x, z, .6));
+[['Shayxontohur', -64, -44], ['Olmazor', -96, -60], ['Yunusobod', 30, -100], ['Chilonzor', -70, 62], ["Mirzo Ulug'bek", 85, -45], ['Yakkasaroy', 24, 56], ['Mirobod', 52, 96], ['Uchtepa', -102, 22], ['Yashnobod', 82, 66], ['Bektemir', 104, 30], ['Sergeli', 22, 104], ['Bodomzor', 56, -88], ['Tashkent City', HQX - 12, HQZ + 12], ['Anhor', -20, 40]].forEach(([n, x, z]) => tag(n, x, z, .6));
 
 // fon binolari (zichlik markazga yaqin ko'proq)
 for (let i = 0; i < 520 && scene.children.length < 2600; i++) { const r = 16 + Math.pow(Math.random(), .8) * 100, a = Math.random() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, w = 3 + Math.random() * 3.5;
