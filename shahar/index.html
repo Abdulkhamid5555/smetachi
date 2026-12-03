@@ -70,6 +70,8 @@ body.inside .ticker{opacity:.35}
 @media(max-width:520px){.sign.desk small.dt{display:none}.sign.desk b{font-size:9.5px;padding:2px 6px}}body.inside .vsub{top:170px}
 .vsub p{background:#0d0e22e6;border:1px solid #ffffff22;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.4;color:#eef;backdrop-filter:blur(6px)}
 .vsub p.j{border-color:#5b7cff88}.vsub p.b{border-color:#1fbf7488}.vsub p.t{border-color:#ff3b6b88}.vsub p b{margin-right:4px;color:#ffe2a0}
+.pipe{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.pipe span{font-size:11px;border:1px solid;border-radius:99px;padding:3px 9px;display:flex;gap:6px}.pipe b{color:#fff}
+.sheet li.cl div{display:flex;align-items:center;gap:8px}.sheet li.cl em{font-style:normal;font-size:10.5px;padding:2px 8px;border-radius:99px;margin-left:auto}.sheet li.cl small{display:block;font-size:11.5px;color:#b9b6e6;margin-top:2px}
 .msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:9;background:#05060f;color:#cfcdf0;font-size:14px}
 </style></head><body>
 <canvas id="c3d"></canvas><div id="lbl"></div>
@@ -385,7 +387,7 @@ function build(d) {
   const dock = $('dock'); const btn = (txt, col, fn) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.innerHTML = `<i></i>${txt}`; b.onclick = fn; dock.appendChild(b); };
   btn('Glavniy ofis', '#3b82f6', () => openProject('hq'));
   Object.values(PR).forEach(p => btn(esc(p.name), p.color, () => openProject(p.key)));
-  btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
+  btn('₪ Mijozlar', '#ffb020', openClients); btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
   D0.PR = PR;
   const all = []; d.agents.forEach(a => a.items.forEach(t => all.push([t[0], a, t[1]]))); all.sort((x, y) => x[0] < y[0] ? 1 : -1);
   const run = all.slice(0, 14).map(([t, a, m]) => `<span><b style="color:${a.color}">${esc(t)} ${esc(a.name)}</b>${esc(short(m))}</span>`).join('') || '<span>Bugun hali ish yo\'q</span>';
@@ -553,6 +555,36 @@ function tickInterior(dt, T) {
 }
 $('exitb').onclick = () => exitBuilding();
 
+
+// ================= MIJOZLAR (CRM) =================
+const HN = { yangi: ['Yangi', '#8f8cc0'], zamer: ['Zamer', '#5bc0ff'], kp: ['KP yuborildi', '#ffcf6b'], kelishildi: ['Kelishildi', '#3dff9a'], ishlab: ['Ishlab chiqarishda', '#ff9a3b'],
+  ornatildi: ["O'rnatildi", '#c9a7ff'], yopildi: ['Yopildi', '#6b7a8f'], bekor: ['Bekor', '#ff5a6e'] };
+const som = x => Math.round(x || 0).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+const yopiq = m => ['yopildi', 'bekor'].includes(m.holat);
+function openClients() {
+  if (INT.on) exitBuilding(true);
+  const L = D0.mijozlar || [], faol = L.filter(m => !yopiq(m));
+  const kp = faol.filter(m => m.holat === 'kp').reduce((s, m) => s + m.kp, 0);
+  const qarz = L.filter(m => ['kelishildi', 'ishlab', 'ornatildi'].includes(m.holat)).reduce((s, m) => s + Math.max(0, m.kp - m.tolov), 0);
+  sheet.style.setProperty('--c', '#ffb020');
+  const chips = Object.entries(HN).filter(([k]) => k !== 'bekor' && k !== 'yopildi').map(([k, [n, c]]) => { const v = L.filter(m => m.holat === k).length;
+    return `<span style="border-color:${c};color:${v ? '#fff' : '#777'};background:${v ? c + '33' : 'transparent'}">${n}<b>${v}</b></span>`; }).join('');
+  const rows = L.slice().sort((a, b) => (yopiq(a) ? 1 : 0) - (yopiq(b) ? 1 : 0) || (a.ochildi < b.ochildi ? 1 : -1)).map(m => { const [n, c] = HN[m.holat] || [m.holat, '#888'];
+    return `<li class="cl" style="opacity:${yopiq(m) ? .5 : 1}"><div><b style="color:#fff">${esc(m.ism)}</b><em style="background:${c}33;color:${c}">${n}</em></div>
+      <small>${esc(m.loyiha)}${m.kp ? ` · KP ${som(m.kp)} so'm${m.usd ? ' (' + m.usd + '$)' : ''}` : ''}${m.tolov ? ` · to'landi ${som(m.tolov)}` : ''}</small>
+      ${m.keyingi ? `<small style="color:#ffd166">→ ${esc(m.keyingi[0])} (${esc(m.keyingi[1])})</small>` : ''}
+      ${m.kp && m.tannarx ? `<small style="color:#8f8cc0">smeta bo'yicha foyda: ${som(m.kp - m.tannarx)} so'm</small>` : ''}</li>`; }).join('') || "<li>Hali mijoz yo'q.</li>";
+  sheet.innerHTML = `<div class="sh"><div class="av">₪</div><div><b>Mijozlar · UNIMEB</b><small>Sotuv menejeri va Moliyachi yuritadi</small></div><button class="x" id="cx">✕</button></div>
+  <div class="st"><div><b>${faol.length}</b><small>faol mijoz</small></div><div><b>${som(kp)}</b><small>KP javob kutmoqda, so'm</small></div><div><b>${som(qarz)}</b><small>mijozlar qarzi, so'm</small></div></div>
+  <div class="pipe">${chips}</div><h3>Ro'yxat</h3><ul>${rows}</ul>
+  <div class="wr"><textarea id="wt" placeholder="Masalan: Aziz aka kuxnya uchun 5 mln avans berdi"></textarea><button id="wb">Yubor</button></div>
+  <div class="hint" id="wh">Yangi mijoz, to'lov, xarajat yoki holatni oddiy so'z bilan yozing, Jarvis bazaga kiritadi.</div>`;
+  $('cx').onclick = closeSheet; sheet.classList.add('open');
+  $('wb').onclick = async () => { const t = $('wt').value.trim(); if (!t) return; const msg = 'Mijozlar bazasi: ' + t; try { await navigator.clipboard.writeText(msg); } catch (e) {}
+    $('wh').style.color = '#ffd166'; $('wh').textContent = 'Chat ochiladi, yuborish tugmasini bosing.';
+    const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1200); };
+}
+
 // ================= JARVIS OVOZ (Siri kabi) =================
 const DBG = new URLSearchParams(location.search).get('ovoztest');
 const VO = { on: false, ws: null, ctxIn: null, ctxOut: null, stream: null, node: null, playT: 0, srcs: [], tasks: [], log: [] };
@@ -580,6 +612,7 @@ function cityContext() {
   let s = `SHAHAR HOLATI (${D0.updated}): ${D0.agents.length} agent, bugun ${D0.total} ish, jami ${D0.jami_all || D0.total}.\n`;
   pr.forEach(([k, n]) => { s += `\n[${n}]\n` + projInfo(k) + '\n'; });
   const ak = (D0.akademiya || {}).agentlar || {}; const ok = Object.values(ak).reduce((x, v) => x + (v.holat || []).filter(h => h === 'ok').length, 0);
+  s += '\n[Mijozlar] ' + (D0.mijozlar || []).map(m => m.ism + ': ' + (HN[m.holat] || [m.holat])[0] + (m.kp ? ', KP ' + som(m.kp) + " so'm" : '') + (m.tolov ? ", to'landi " + som(m.tolov) : '')).join('; ') + '\n';
   s += `\n[Akademiya] ${Object.keys(ak).length} agent o'qiydi, ${ok} bosqich o'tilgan.`;
   if (s.length > 7000) s = s.slice(0, 7000) + '…';
   return s + "\n\nBoss hozir shaharni ochib, mikrofon tugmasini bosdi. Juda qisqa (1 jumla) salomlash va nima ko'rsatish yoki qilish kerakligini so'ra.";
@@ -591,6 +624,8 @@ function doTool(f) {
   if (f.name === 'korsat') {
     const j = a.joy; if (INT.on) exitBuilding(true);
     if (j === 'majlis') { openMajlis(); return { natija: "majlis zali ko'rsatildi", malumot: D0.agents.filter(x => x.key.endsWith('_pm') || x.key === 'jarvis').map(agentLine).join('\n') }; }
+    if (j === 'mijozlar') { openClients(); return { natija: "mijozlar ro'yxati ko'rsatildi", malumot: (D0.mijozlar || []).map(m => `${m.ism} (${m.loyiha}): ${(HN[m.holat] || [m.holat])[0]}, KP ${som(m.kp)} so'm, to'landi ${som(m.tolov)}${m.keyingi ? ', keyingi: ' + m.keyingi[0] + ' ' + m.keyingi[1] : ''}`).join('
+') || "mijoz yo'q" }; }
     if (j === 'akademiya') { openAcademy(); const ak = (D0.akademiya || {}).agentlar || {};
       return { natija: "akademiya ko'rsatildi", malumot: Object.entries(ak).map(([k, v]) => k + ': ' + (v.holat || []).join(',')).join('; ').slice(0, 2500) }; }
     if (j === 'umumiy' || !JOY[j]) { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: HOMET.clone() }; return { natija: "butun shahar ko'rsatildi" }; }
@@ -667,7 +702,7 @@ function vSend() {
 }
 $('vbtn').onclick = () => VO.on ? vStop() : vStart();
 
-load().then(d => { build(d); $('msg').remove(); loop(); const q = new URLSearchParams(location.search).get('ichki'); if (q) setTimeout(() => enterBuilding(q), 300);
+load().then(d => { build(d); $('msg').remove(); loop(); const q = new URLSearchParams(location.search).get('ichki'); if (q) setTimeout(() => enterBuilding(q), 300); if (new URLSearchParams(location.search).get('panel') === 'mijozlar') setTimeout(openClients, 300);
   if (DBG) setTimeout(async () => { await vStart(); const iv = setInterval(() => { if (VO.ws && VO.ws.live) { clearInterval(iv); setTimeout(() => VO.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: DBG }] }], turnComplete: true } })), 5000); } }, 300); if (new URLSearchParams(location.search).has('ovozstop')) setTimeout(() => vStop(), 26000); }, 500); }).catch(e => { $('msg').textContent = e.message || String(e); });
 setInterval(() => { if (VO.on || INT.on) return; load().then(d => { if (D0 && (d.updated !== D0.updated || d.total !== D0.total)) location.reload(); }).catch(() => {}); }, 60000);
 </script></body></html>
