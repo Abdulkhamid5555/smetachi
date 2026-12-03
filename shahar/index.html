@@ -254,6 +254,87 @@ function building(i, a, jami, x, z, pm, proj) {
   s.position.set(x, h + (pm ? 9 : 4), z); scene.add(s); s.element.onclick = () => openAgent(i); if (!pm) miniLabels.push(s);
   buildings.push({ b, bl, h, x, z, i, pm });
 }
+
+// mashinalar: radial ko'chalar va halqa yo'llarda
+function carMesh(col) { const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, .65, 2.4), M(col, { metalness: .5, roughness: .4 })); body.position.y = .5; g.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.1, .45, 1.2), M(0x111522, { metalness: .6, roughness: .2 })); top.position.set(0, 1, -.1); g.add(top);
+  const hl = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, .1), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(0, .55, 1.22); g.add(hl);
+  const tl = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, .1), new THREE.MeshBasicMaterial({ color: 0xff2040 })); tl.position.set(0, .55, -1.22); g.add(tl);
+  scene.add(g); return g; }
+const CC = [0xe8e8f0, 0x2b6cff, 0xff4d4d, 0xffc94a, 0x1d1d26, 0x3ad29f];
+SPOKES.forEach((a, k) => { for (let n = 0; n < 2; n++) cars.push({ g: carMesh(CC[(k + n) % 6]), type: 'ray', a, dir: n ? 1 : -1, t: Math.random() * 95, sp: 9 + Math.random() * 6 }); });
+RINGS.forEach((R, k) => { for (let n = 0; n < 7; n++) cars.push({ g: carMesh(CC[(k * 7 + n) % 6]), type: 'ring', R, dir: n % 2 ? 1 : -1, t: Math.random() * 6.28, sp: 8 + Math.random() * 5 }); });
+function moveCars(dt) { cars.forEach(c => {
+  if (c.type === 'ray') { c.t = (c.t + dt * c.sp) % 95; const s = c.dir > 0 ? 12 + c.t : 107 - c.t, o = c.dir > 0 ? 1.2 : -1.2;
+    c.g.position.set(Math.cos(c.a) * s - Math.sin(c.a) * o, 0, Math.sin(c.a) * s + Math.cos(c.a) * o); c.g.rotation.y = -c.a + (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2); }
+  else { c.t += c.dir * dt * c.sp / c.R; const r = c.R + (c.dir > 0 ? 1.2 : -1.2); c.g.position.set(Math.cos(c.t) * r, 0, Math.sin(c.t) * r); c.g.rotation.y = -c.t + (c.dir > 0 ? Math.PI : 0); } }); }
+
+// ---------- panel ----------
+const akd = k => (D0 && D0.akademiya && D0.akademiya.agentlar && D0.akademiya.agentlar[k]) || { holat: [] };
+function stgHtml(k) { const B = (D0 && D0.akademiya && D0.akademiya.bosqichlar) || ['Bilim', 'Hayotiy topshiriq', 'Imtihon', 'Tekshiruv', 'Zachyot'], h = akd(k).holat;
+  return '<div class="stg">' + B.map((b, j) => `<span class="${h[j] || 'kutish'}">${esc(b)}</span>`).join('') + '</div>'; }
+const sheet = $('sheet');
+function closeSheet() { sheet.classList.remove('open'); }
+function openAgent(i) {
+  const a = D0.agents[i], jami = (D0.jami || {})[a.key] || 0; sheet.style.setProperty('--c', a.color);
+  const li = a.items.slice().reverse().slice(0, 8).map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') || '<li>Bugun hali ish yo\'q.</li>';
+  sheet.innerHTML = `<div class="sh"><div class="av">${esc(a.name[0])}</div><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div><button class="x" id="cx">✕</button></div>
+  <div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
+  <h3>Akademiya</h3>${stgHtml(a.key)}
+  <div class="hint">${esc(akd(a.key).izoh || "O'qish dasturi hali boshlanmagan.")}</div>
+  <h3>Bugungi ishlar</h3><ul>${li}</ul>
+  <div class="wr"><textarea id="wt" placeholder="${esc(a.name)}ga vazifa yozing..."></textarea><button id="wb">Yubor</button></div>
+  <div class="hint" id="wh">Chat ochiladi: matn yozish joyida turadi — Yuborish tugmasini bosing.</div>
+  <a class="go" id="og" href="${$('tooff').getAttribute('href')}">🏢 Ofisga kirish</a>`;
+  $('cx').onclick = closeSheet; sheet.classList.add('open');
+  $('wb').onclick = async () => { const t = $('wt').value.trim(); if (!t) return; const msg = a.name + ': ' + t;
+    try { await navigator.clipboard.writeText(msg); } catch (e) {}
+    $('wh').style.color = '#ffd166'; $('wh').textContent = "Chat ochiladi — YUBORISH tugmasini bosing. Matn nusxalandi, kerak bo'lsa joylashtiring.";
+    const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1600); };
+  const B = buildings.find(x => x.i === i); if (B) flyTo(new THREE.Vector3(B.x, B.h * .55, B.z), 34 + B.h * .6);
+}
+function openAcademy() {
+  sheet.style.setProperty('--c', '#ffcf6b');
+  sheet.innerHTML = `<div class="sh"><div class="av">A</div><div><b>Agentlar akademiyasi</b><small>har agent o'qib, imtihondan o'tadi</small></div><button class="x" id="cx">✕</button></div>
+  <h3>Bosqichlar</h3><ul><li><b>1</b>Bilim — qoidalar, narxlar, namuna KP va javoblar</li><li><b>2</b>Hayotiy topshiriq — tayyor buyurtmani qayta bajarish</li><li><b>3</b>Imtihon — natija Boss tasdiqlagan javob bilan solishtiriladi</li><li><b>4</b>Tekshiruv — raqamlar, tushib qolgan joylar</li><li><b>5</b>Zachyot — agent ishga qo'yiladi</li></ul>
+  <h3>Agentlar holati</h3>${D0.agents.map(a => `<div class="ar" style="--c:${a.color}"><i></i><b style="width:92px">${esc(a.name)}</b>${stgHtml(a.key)}</div>`).join('')}
+  <div class="hint">Yashil — o'tdi, sariq — jarayonda, qizil — o'tmadi, kulrang — boshlanmagan. Faqat haqiqiy natija bilan belgilanadi.</div>`;
+  $('cx').onclick = closeSheet; sheet.classList.add('open'); flyTo(new THREE.Vector3(ACX, 4, ACZ), 40);
+}
+function openProject(k) {
+  const P = k === 'hq' ? { name: 'Glavniy ofis', color: '#3b82f6' } : D0.PR[k]; sheet.style.setProperty('--c', P.color);
+  const list = D0.agents.map((a, i) => [a, i]).filter(([a]) => a.proj === k).sort((x, y) => (y[0].key.endsWith('_pm') ? 1 : 0) - (x[0].key.endsWith('_pm') ? 1 : 0));
+  sheet.innerHTML = `<div class="sh"><div class="av">${esc(P.name[0])}</div><div><b>${esc(P.name)}</b><small>${k === 'hq' ? 'Jarvis — bosh boshqaruvchi' : list.length + ' agent · P.M. ishlarni taqsimlaydi'}</small></div><button class="x" id="cx">✕</button></div>
+  <h3>Jamoa</h3><ul>${list.map(([a, i]) => `<li data-i="${i}" style="cursor:pointer"><b style="color:${a.color}">${esc(a.name)}</b>${esc(a.role)} · bugun ${a.items.length} · jami ${(D0.jami || {})[a.key] || 0}</li>`).join('')}</ul>
+  <div class="hint">Buyruq yo'li: Boss → Jarvis → ${k === 'hq' ? 'P.M.lar' : esc(P.name) + ' P.M.'} → agentlar.</div>`;
+  $('cx').onclick = closeSheet; sheet.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => openAgent(+li.dataset.i)); sheet.classList.add('open');
+  const c = CAMPUS[k]; if (c) flyTo(new THREE.Vector3(c[0], 8, c[1]), k === 'hq' ? 80 : 70);
+}
+function openMajlis() {
+  arcs.forEach(a => scene.remove(a.line, a.dot)); arcs.length = 0;
+  buildings.filter(B => B.pm).forEach(B => { const a = new THREE.Vector3(B.x, B.h + 1, B.z), b = new THREE.Vector3(HQX, 40, HQZ), m = a.clone().lerp(b, .5); m.y += 30;
+    const cv = new THREE.QuadraticBezierCurve3(a, m, b), col = D0.agents[B.i].color;
+    const line = new THREE.Mesh(new THREE.TubeGeometry(cv, 48, .25, 6, false), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .8 }));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: col })); scene.add(line, dot); arcs.push({ cv, line, dot, t: Math.random() }); });
+  sheet.style.setProperty('--c', '#ffcf6b');
+  const pms = D0.agents.map((a, i) => [a, i]).filter(([a]) => a.key.endsWith('_pm'));
+  sheet.innerHTML = `<div class="sh"><div class="av">🏛</div><div><b>Majlis zali · Glavniy ofis</b><small>Jarvis raisligida, 3 loyiha P.M.lari</small></div><button class="x" id="cx">✕</button></div>
+  <ul><li><b style="color:#3b82f6">Jarvis</b>Bossdan buyruq oladi va P.M.ga yuboradi · bugun ${D0.agents[0].items.length} ish</li>
+  ${pms.map(([a, i]) => { const p = D0.PR[a.proj] || {}; return `<li data-i="${i}" style="cursor:pointer"><b style="color:${a.color}">${esc(a.name)}</b>${esc(p.name || '')}: ${p.n || 0} agent, bugun ${p.today || 0} ish</li>`; }).join('')}</ul>
+  <div class="hint">Chiziqlar: P.M.lar Glavniy ofisga majlisga kelmoqda. Hisobot va buyruqlar shu yo'l bilan yuradi.</div>`;
+  $('cx').onclick = () => { closeSheet(); arcs.forEach(a => scene.remove(a.line, a.dot)); arcs.length = 0; };
+  sheet.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => openAgent(+li.dataset.i)); sheet.classList.add('open');
+  flyTo(new THREE.Vector3(HQX, 20, HQZ), 150);
+}
+let fly = null;
+function flyTo(target, dist) { controls.autoRotate = false; $('rot').classList.remove('on');
+  const dir = camera.position.clone().sub(controls.target).normalize(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)), q1: target }; }
+$('zin').onclick = () => { camera.position.lerp(controls.target, .25); };
+$('zout').onclick = () => { camera.position.sub(controls.target).multiplyScalar(1.3).add(controls.target); };
+$('rot').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rot').classList.toggle('on', controls.autoRotate); };
+$('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: new THREE.Vector3(0, 12, 0) }; };
+
 function build(d) {
   D0 = d; const J = d.jami || {};
   $('k1').textContent = d.agents.length; $('k2').textContent = d.jami_all != null ? d.jami_all : d.total; $('k3').textContent = d.total;
@@ -289,7 +370,7 @@ function loop() {
   moveCars(dt); tvLights.forEach((l, k) => { l.visible = Math.sin(T * 2.4 + k * .6) > -.2; });
   buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
   arcs.forEach(a => { a.t = (a.t + dt * .35) % 1; a.dot.position.copy(a.cv.getPoint(a.t)); });
-  if (((T * 10) | 0) % 3 === 0) { const far = camera.position.distanceTo(controls.target) > 115; miniLabels.forEach(l => { l.element.style.display = far ? 'none' : ''; }); }
+  { const far = camera.position.distanceTo(controls.target) > 150; if (far !== loop.far) { loop.far = far; miniLabels.forEach(l => { l.element.style.display = far ? 'none' : ''; }); } }
   crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
 }
