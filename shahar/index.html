@@ -624,8 +624,7 @@ function doTool(f) {
   if (f.name === 'korsat') {
     const j = a.joy; if (INT.on) exitBuilding(true);
     if (j === 'majlis') { openMajlis(); return { natija: "majlis zali ko'rsatildi", malumot: D0.agents.filter(x => x.key.endsWith('_pm') || x.key === 'jarvis').map(agentLine).join('\n') }; }
-    if (j === 'mijozlar') { openClients(); return { natija: "mijozlar ro'yxati ko'rsatildi", malumot: (D0.mijozlar || []).map(m => `${m.ism} (${m.loyiha}): ${(HN[m.holat] || [m.holat])[0]}, KP ${som(m.kp)} so'm, to'landi ${som(m.tolov)}${m.keyingi ? ', keyingi: ' + m.keyingi[0] + ' ' + m.keyingi[1] : ''}`).join('
-') || "mijoz yo'q" }; }
+    if (j === 'mijozlar') { openClients(); return { natija: "mijozlar ro'yxati ko'rsatildi", malumot: (D0.mijozlar || []).map(m => `${m.ism} (${m.loyiha}): ${(HN[m.holat] || [m.holat])[0]}, KP ${som(m.kp)} so'm, to'landi ${som(m.tolov)}${m.keyingi ? ', keyingi: ' + m.keyingi[0] + ' ' + m.keyingi[1] : ''}`).join(' | ') || "mijoz yo'q" }; }
     if (j === 'akademiya') { openAcademy(); const ak = (D0.akademiya || {}).agentlar || {};
       return { natija: "akademiya ko'rsatildi", malumot: Object.entries(ak).map(([k, v]) => k + ': ' + (v.holat || []).join(',')).join('; ').slice(0, 2500) }; }
     if (j === 'umumiy' || !JOY[j]) { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: HOMET.clone() }; return { natija: "butun shahar ko'rsatildi" }; }
