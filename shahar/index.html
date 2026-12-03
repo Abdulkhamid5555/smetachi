@@ -31,6 +31,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;back
 .sign b s{text-decoration:none;width:7px;height:7px;border-radius:50%;background:#3ef08a;box-shadow:0 0 6px #3ef08a}.sign.off b s{background:#777;box-shadow:none}
 .sign small{font-size:10px;color:#ffe9b8;text-shadow:0 1px 4px #000;white-space:nowrap}
 .dist{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#b7bce8;opacity:.75;text-shadow:0 1px 4px #000;white-space:nowrap}
+.sign.mini b{font-size:10px;padding:2px 7px}.sign.mini small{font-size:9px}
+.proj{font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--c);text-shadow:0 0 10px var(--c),0 2px 6px #000;white-space:nowrap}
 .hq{font-size:15px;font-weight:900;letter-spacing:3px;color:#ffe2a0;text-shadow:0 0 12px #ffb52e,0 2px 6px #000;white-space:nowrap}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:76%;background:#101126;border-top:2px solid var(--c);border-radius:20px 20px 0 0;padding:16px;transform:translateY(105%);transition:.28s;overflow:auto}
 .sheet.open{transform:none}
@@ -153,15 +155,15 @@ function tag(txt, x, z, y) { const s = sign(esc(txt), 'dist'); s.position.set(x,
 // joylar
 const HQX = -26, HQZ = -12;              // Tashkent City
 const ACX = -75, ACZ = -35;              // Universitet (Olmazor)
-const PLACE = { smeta: [-60, 45, 'Chilonzor'], brend: [16, -86, 'Yunusobod'], montaj: [68, -30, "Mirzo Ulug'bek"], dizayn: [14, 42, 'Yakkasaroy'], dastur: [50, 15, 'IT Park'],
-  zamer: [-85, 14, 'Uchtepa'], sotuv: [70, 50, 'Yashnobod'], taminot: [88, 18, 'Bektemir'], ishlab: [18, 88, 'Sergeli'], sifat: [40, -75, 'Bodomzor'], moliya: [40, 80, 'Mirobod'] };
-const EXTRA = [[-30, -95, 'Olmazor'], [-95, -15, 'Uchtepa'], [100, -60, 'Qibray']];
+const CAMPUS = { unimeb: [-60, 46, 'Chilonzor'], brend: [14, -84, 'Yunusobod'], yt: [68, -28, "Mirzo Ulug'bek"], hq: [-26, -12, 'Tashkent City'] };
 const TV = [-8, -74], IMOM = [-40, -62], CHORSU = [-38, -22];
-const KEEP = [[0, 0, 15], [HQX, HQZ, 16], [ACX, ACZ, 15], [...TV, 9], [...IMOM, 12], [...CHORSU, 10], ...Object.values(PLACE).map(p => [p[0], p[1], 11]), ...EXTRA.map(p => [p[0], p[1], 11])];
+const KEEP = [[0, 0, 15], [HQX, HQZ, 14], [ACX, ACZ, 15], [...TV, 9], [...IMOM, 12], [...CHORSU, 10]];
+const PLACED = [];
 function onRoad(x, z) { const r = Math.hypot(x, z), a = Math.atan2(z, x);
   if (RINGS.some(R => Math.abs(r - R) < 6)) return true;
   return SPOKES.some(s => { let d = Math.abs(((a - s + Math.PI * 3) % (Math.PI * 2)) - Math.PI); return d > Math.PI / 2 ? false : Math.sin(d) * r < 6.5 && Math.cos(d) > 0; }); }
-const free = (x, z, w) => !onRoad(x, z) && !nearCanal(x, z, 4 + w / 2) && !KEEP.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r + w / 2);
+const free = (x, z, w) => Math.hypot(x, z) < 108 && !onRoad(x, z) && !nearCanal(x, z, 4 + w / 2) && !KEEP.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r + w / 2) && !PLACED.some(([px, pz, pw]) => Math.hypot(x - px, z - pz) < (pw + w) / 2 + 2);
+function spot(cx, cz, w) { for (let r = 0; r < 60; r += 2.5) for (let k = 0, n = Math.max(1, Math.round(r * .9)); k < n; k++) { const a = k / n * Math.PI * 2 + r, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (free(x, z, w)) { PLACED.push([x, z, w]); return [x, z]; } } return null; }
 
 // Amir Temur xiyoboni
 { const park = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, .3, 48), M(0x1f3a26, { roughness: 1 })); park.position.y = .15; park.receiveShadow = true; scene.add(park);
@@ -202,14 +204,15 @@ function minaret(x, z, h) { const m = new THREE.Mesh(new THREE.CylinderGeometry(
 // tumanlar nomi
 [['Shayxontohur', -64, -44], ['Olmazor', -96, -60], ['Yunusobod', 30, -100], ['Chilonzor', -70, 62], ["Mirzo Ulug'bek", 85, -45], ['Yakkasaroy', 24, 56], ['Mirobod', 52, 96], ['Uchtepa', -102, 22], ['Yashnobod', 82, 66], ['Bektemir', 104, 30], ['Sergeli', 22, 104], ['Bodomzor', 56, -88], ['Tashkent City', HQX - 12, HQZ + 12], ['Anhor', -20, 40]].forEach(([n, x, z]) => tag(n, x, z, .6));
 
-// fon binolari (zichlik markazga yaqin ko'proq)
+function fillCity() {
 for (let i = 0; i < 520 && scene.children.length < 2600; i++) { const r = 16 + Math.pow(Math.random(), .8) * 100, a = Math.random() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, w = 3 + Math.random() * 3.5;
   if (!free(x, z, w)) continue; const front = x + z > 60; const h = 3 + Math.random() * (front ? 5 : r < 45 ? 14 : 9);
   tower(x, z, w, w * (.8 + Math.random() * .5), h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .2); }
 // Tashkent City shisha minoralari
-[[-17, -22, 5, 24], [-34, -4, 5, 20], [-36, -20, 4.5, 28], [-18, -2, 4, 16], [-28, -27, 4, 18]].forEach(([x, z, w, h]) => { if (!onRoad(x, z)) { const t = tower(x, z, w, w, h, '#9fd8ff', .55, 1); t.material[0].color.set(0x30506a); } });
+[[-17, -22, 5, 24], [-34, -4, 5, 20], [-36, -20, 4.5, 28], [-18, -2, 4, 16], [-28, -27, 4, 18]].forEach(([x, z, w, h]) => { if (free(x, z, w + 1)) { const t = tower(x, z, w, w, h, '#9fd8ff', .55, 1); t.material[0].color.set(0x30506a); } });
 
-const agentsObj = [], buildings = [], cars = [];
+}
+const agentsObj = [], buildings = [], cars = [], miniLabels = [], arcs = [];
 let D0 = null;
 
 function hq() {
@@ -237,85 +240,38 @@ function academy(x, z) {
   s.element.onclick = () => openAcademy();
 }
 
-function building(i, a, jami, x, z, place) {
-  const col = a.color; const h = 14 + Math.min(34, Math.sqrt(jami) * 4.2);
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(14, .4, 14), M(0x2c2b38)); pad.position.set(x, .2, z); pad.receiveShadow = true; scene.add(pad);
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(14.2, .1, 14.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); edge.position.set(x, .42, z); scene.add(edge);
-  const b = tower(x, z, 8, 8, h, col, a.items.length ? .78 : .45); b.position.y = h / 2 + .4;
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(8.4, .6, 8.4), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.2 })); cap.position.set(x, h + .7, z); scene.add(cap);
-  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), M(0x999999)); ant.position.set(x + 2.5, h + 3, z + 2.5); scene.add(ant);
-  const bl = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3355 })); bl.position.set(x + 2.5, h + 5.1, z + 2.5); scene.add(bl);
-  const pl = new THREE.PointLight(col, 160, 26, 1.7); pl.position.set(x, 3, z + 7); scene.add(pl);
-  const s = sign(`<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(place)} · ${jami} ta ish</small>`, 'sign' + (a.items.length ? '' : ' off'));
-  s.position.set(x, h + 7, z); scene.add(s); s.element.onclick = () => openAgent(i);
-  buildings.push({ b, bl, h, x, z, i });
+function building(i, a, jami, x, z, pm, proj) {
+  const col = a.color, w = pm ? 10 : 6, h = pm ? 26 + Math.min(20, Math.sqrt(jami) * 3) : 7 + Math.min(24, Math.sqrt(jami) * 3.4);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(w + 3, .4, w + 3), M(0x2c2b38)); pad.position.set(x, .2, z); pad.receiveShadow = true; scene.add(pad);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(w + 3.2, .1, w + 3.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); edge.position.set(x, .42, z); scene.add(edge);
+  const b = tower(x, z, w, w, h, col, a.items.length ? .78 : .42); b.position.y = h / 2 + .4;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(w + .4, .6, w + .4), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.2 })); cap.position.set(x, h + .7, z); scene.add(cap);
+  const bl = new THREE.Mesh(new THREE.SphereGeometry(pm ? .45 : .25, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3355 })); bl.position.set(x, h + (pm ? 5.5 : 2.2), z); scene.add(bl);
+  if (pm) { const ant = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 5, 6), M(0x999999)); ant.position.set(x, h + 3, z); scene.add(ant);
+    const pl = new THREE.PointLight(col, 260, 34, 1.6); pl.position.set(x, 4, z + w); scene.add(pl); }
+  const s = sign(pm ? `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(proj.name)} · ${proj.n} agent · bugun ${proj.today}</small>`
+                    : `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${jami} ta ish</small>`, 'sign' + (pm ? '' : ' mini') + (a.items.length ? '' : ' off'));
+  s.position.set(x, h + (pm ? 9 : 4), z); scene.add(s); s.element.onclick = () => openAgent(i); if (!pm) miniLabels.push(s);
+  buildings.push({ b, bl, h, x, z, i, pm });
 }
-
-// mashinalar: radial ko'chalar va halqa yo'llarda
-function carMesh(col) { const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, .65, 2.4), M(col, { metalness: .5, roughness: .4 })); body.position.y = .5; g.add(body);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.1, .45, 1.2), M(0x111522, { metalness: .6, roughness: .2 })); top.position.set(0, 1, -.1); g.add(top);
-  const hl = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, .1), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(0, .55, 1.22); g.add(hl);
-  const tl = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, .1), new THREE.MeshBasicMaterial({ color: 0xff2040 })); tl.position.set(0, .55, -1.22); g.add(tl);
-  scene.add(g); return g; }
-const CC = [0xe8e8f0, 0x2b6cff, 0xff4d4d, 0xffc94a, 0x1d1d26, 0x3ad29f];
-SPOKES.forEach((a, k) => { for (let n = 0; n < 2; n++) cars.push({ g: carMesh(CC[(k + n) % 6]), type: 'ray', a, dir: n ? 1 : -1, t: Math.random() * 95, sp: 9 + Math.random() * 6 }); });
-RINGS.forEach((R, k) => { for (let n = 0; n < 7; n++) cars.push({ g: carMesh(CC[(k * 7 + n) % 6]), type: 'ring', R, dir: n % 2 ? 1 : -1, t: Math.random() * 6.28, sp: 8 + Math.random() * 5 }); });
-function moveCars(dt) { cars.forEach(c => {
-  if (c.type === 'ray') { c.t = (c.t + dt * c.sp) % 95; const s = c.dir > 0 ? 12 + c.t : 107 - c.t, o = c.dir > 0 ? 1.2 : -1.2;
-    c.g.position.set(Math.cos(c.a) * s - Math.sin(c.a) * o, 0, Math.sin(c.a) * s + Math.cos(c.a) * o); c.g.rotation.y = -c.a + (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2); }
-  else { c.t += c.dir * dt * c.sp / c.R; const r = c.R + (c.dir > 0 ? 1.2 : -1.2); c.g.position.set(Math.cos(c.t) * r, 0, Math.sin(c.t) * r); c.g.rotation.y = -c.t + (c.dir > 0 ? Math.PI : 0); } }); }
-
-// ---------- panel ----------
-const akd = k => (D0 && D0.akademiya && D0.akademiya.agentlar && D0.akademiya.agentlar[k]) || { holat: [] };
-function stgHtml(k) { const B = (D0 && D0.akademiya && D0.akademiya.bosqichlar) || ['Bilim', 'Hayotiy topshiriq', 'Imtihon', 'Tekshiruv', 'Zachyot'], h = akd(k).holat;
-  return '<div class="stg">' + B.map((b, j) => `<span class="${h[j] || 'kutish'}">${esc(b)}</span>`).join('') + '</div>'; }
-const sheet = $('sheet');
-function closeSheet() { sheet.classList.remove('open'); }
-function openAgent(i) {
-  const a = D0.agents[i], jami = (D0.jami || {})[a.key] || 0; sheet.style.setProperty('--c', a.color);
-  const li = a.items.slice().reverse().slice(0, 8).map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') || '<li>Bugun hali ish yo\'q.</li>';
-  sheet.innerHTML = `<div class="sh"><div class="av">${esc(a.name[0])}</div><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div><button class="x" id="cx">✕</button></div>
-  <div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
-  <h3>Akademiya</h3>${stgHtml(a.key)}
-  <div class="hint">${esc(akd(a.key).izoh || "O'qish dasturi hali boshlanmagan.")}</div>
-  <h3>Bugungi ishlar</h3><ul>${li}</ul>
-  <div class="wr"><textarea id="wt" placeholder="${esc(a.name)}ga vazifa yozing..."></textarea><button id="wb">Yubor</button></div>
-  <div class="hint" id="wh">Chat ochiladi: matn yozish joyida turadi — Yuborish tugmasini bosing.</div>
-  <a class="go" id="og" href="${$('tooff').getAttribute('href')}">🏢 Ofisga kirish</a>`;
-  $('cx').onclick = closeSheet; sheet.classList.add('open');
-  $('wb').onclick = async () => { const t = $('wt').value.trim(); if (!t) return; const msg = a.name + ': ' + t;
-    try { await navigator.clipboard.writeText(msg); } catch (e) {}
-    $('wh').style.color = '#ffd166'; $('wh').textContent = "Chat ochiladi — YUBORISH tugmasini bosing. Matn nusxalandi, kerak bo'lsa joylashtiring.";
-    const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1600); };
-  const B = buildings.find(x => x.i === i); if (B) flyTo(new THREE.Vector3(B.x, B.h * .55, B.z), 34 + B.h * .6);
-}
-function openAcademy() {
-  sheet.style.setProperty('--c', '#ffcf6b');
-  sheet.innerHTML = `<div class="sh"><div class="av">A</div><div><b>Agentlar akademiyasi</b><small>har agent o'qib, imtihondan o'tadi</small></div><button class="x" id="cx">✕</button></div>
-  <h3>Bosqichlar</h3><ul><li><b>1</b>Bilim — qoidalar, narxlar, namuna KP va javoblar</li><li><b>2</b>Hayotiy topshiriq — tayyor buyurtmani qayta bajarish</li><li><b>3</b>Imtihon — natija Boss tasdiqlagan javob bilan solishtiriladi</li><li><b>4</b>Tekshiruv — raqamlar, tushib qolgan joylar</li><li><b>5</b>Zachyot — agent ishga qo'yiladi</li></ul>
-  <h3>Agentlar holati</h3>${D0.agents.map(a => `<div class="ar" style="--c:${a.color}"><i></i><b style="width:92px">${esc(a.name)}</b>${stgHtml(a.key)}</div>`).join('')}
-  <div class="hint">Yashil — o'tdi, sariq — jarayonda, qizil — o'tmadi, kulrang — boshlanmagan. Faqat haqiqiy natija bilan belgilanadi.</div>`;
-  $('cx').onclick = closeSheet; sheet.classList.add('open'); flyTo(new THREE.Vector3(ACX, 4, ACZ), 40);
-}
-let fly = null;
-function flyTo(target, dist) { controls.autoRotate = false; $('rot').classList.remove('on');
-  const dir = camera.position.clone().sub(controls.target).normalize(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)), q1: target }; }
-$('zin').onclick = () => { camera.position.lerp(controls.target, .25); };
-$('zout').onclick = () => { camera.position.sub(controls.target).multiplyScalar(1.3).add(controls.target); };
-$('rot').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rot').classList.toggle('on', controls.autoRotate); };
-$('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.clone(), q1: new THREE.Vector3(0, 12, 0) }; };
-
 function build(d) {
   D0 = d; const J = d.jami || {};
   $('k1').textContent = d.agents.length; $('k2').textContent = d.jami_all != null ? d.jami_all : d.total; $('k3').textContent = d.total;
   const ja = d.agents[0]; buildings.push({ bl: new THREE.Object3D(), h: 46, x: HQX, z: HQZ, i: 0 });
-  const js = sign(`<b style="--c:${ja.color}"><s></s>${esc(ja.name)}</b><small>Tashkent City · ${J[ja.key] || 0} ta ish</small>`, 'sign' + (ja.items.length ? '' : ' off')); js.position.set(HQX, 50, HQZ); scene.add(js); js.element.onclick = () => openAgent(0);
-  let ex = 0; d.agents.slice(1).forEach((a, k) => { const p = PLACE[a.key] || EXTRA[ex++]; if (p) building(k + 1, a, J[a.key] || 0, p[0], p[1], p[2]); });
-  academy(ACX, ACZ);
-  const dock = $('dock');
-  d.agents.forEach((a, i) => { const b = document.createElement('button'); b.style.setProperty('--c', a.color); b.innerHTML = `<i></i>${esc(a.name)}`; b.onclick = () => openAgent(i); dock.appendChild(b); });
-  const ab = document.createElement('button'); ab.style.setProperty('--c', '#ffcf6b'); ab.innerHTML = '<i></i>Akademiya'; ab.onclick = openAcademy; dock.appendChild(ab);
+  const js = sign(`<b style="--c:${ja.color}"><s></s>${esc(ja.name)} · Glavniy ofis</b><small>Tashkent City · ${J[ja.key] || 0} ta ish</small>`, 'sign' + (ja.items.length ? '' : ' off')); js.position.set(HQX, 50, HQZ); scene.add(js); js.element.onclick = () => openAgent(0);
+  const PR = {}; (d.projects || []).forEach(p => { PR[p.key] = Object.assign({}, p, { n: 0, today: 0 }); });
+  d.agents.forEach(a => { const p = PR[a.proj]; if (p) { p.n++; p.today += a.items.length; } });
+  // avval P.M. minoralari (kampus markazi), keyin agentlar atrofida
+  const order = d.agents.map((a, i) => [a, i]).filter(([a]) => a.key !== 'jarvis').sort((x, y) => (y[0].key.endsWith('_pm') ? 1 : 0) - (x[0].key.endsWith('_pm') ? 1 : 0));
+  order.forEach(([a, i]) => { const pm = a.key.endsWith('_pm'), c = CAMPUS[a.proj] || CAMPUS.hq, p = spot(c[0], c[1], pm ? 13 : 9); if (p) building(i, a, J[a.key] || 0, p[0], p[1], pm, PR[a.proj] || { name: '', n: 0, today: 0 }); });
+  Object.values(PR).forEach(p => { const c = CAMPUS[p.key]; const t = sign(esc(p.name), 'proj'); t.element.style.setProperty('--c', p.color); t.position.set(c[0], 1, c[1] + 17); scene.add(t);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(21, 21.6, 72), new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: .45, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(c[0], .09, c[1]); scene.add(ring); });
+  academy(ACX, ACZ); fillCity();
+  const dock = $('dock'); const btn = (txt, col, fn) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.innerHTML = `<i></i>${txt}`; b.onclick = fn; dock.appendChild(b); };
+  btn('Glavniy ofis', '#3b82f6', () => openProject('hq'));
+  Object.values(PR).forEach(p => btn(esc(p.name), p.color, () => openProject(p.key)));
+  btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
+  D0.PR = PR;
   const all = []; d.agents.forEach(a => a.items.forEach(t => all.push([t[0], a, t[1]]))); all.sort((x, y) => x[0] < y[0] ? 1 : -1);
   const run = all.slice(0, 14).map(([t, a, m]) => `<span><b style="color:${a.color}">${esc(t)} ${esc(a.name)}</b>${esc(short(m))}</span>`).join('') || '<span>Bugun hali ish yo\'q</span>';
   $('run').innerHTML = run + run;
@@ -332,6 +288,8 @@ function loop() {
   if (fly) { fly.t = Math.min(1, fly.t + dt * 1.2); const e = 1 - Math.pow(1 - fly.t, 3); camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e); if (fly.t >= 1) fly = null; }
   moveCars(dt); tvLights.forEach((l, k) => { l.visible = Math.sin(T * 2.4 + k * .6) > -.2; });
   buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
+  arcs.forEach(a => { a.t = (a.t + dt * .35) % 1; a.dot.position.copy(a.cv.getPoint(a.t)); });
+  if (((T * 10) | 0) % 3 === 0) { const far = camera.position.distanceTo(controls.target) > 115; miniLabels.forEach(l => { l.element.style.display = far ? 'none' : ''; }); }
   crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
 }
