@@ -124,7 +124,7 @@ function woodTex() {
   for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,110,70,${Math.random() * .06})`; g.fillRect(Math.random() * 512, Math.random() * 512, 40 + Math.random() * 80, 1); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const W = 48, D = 34;
+const W = 64, D = 34;
 const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.6, D), M(0xffffff, { map: woodTex(), roughness: .55 }));
 floor.position.y = -0.3; floor.receiveShadow = true; scene.add(floor);
 const base = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 1.2, D + 1.2), M(0xcbb79e)); base.position.y = -1.0; scene.add(base);
@@ -156,7 +156,7 @@ function screenTex(color) {
 }
 
 const clickables = []; const agentsObj = []; const deskPos = [];
-const ROOMS = [[-16, -9], [0, -9], [16, -9], [-16, 9], [0, 9], [16, 9]];
+const ROOMS = [[-24, -9], [-8, -9], [8, -9], [24, -9], [-16, 9], [0, 9], [16, 9]];
 function label(html, cls, css) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; if (css) d.style.cssText = css; return new CSS2DObject(d); }
 function plant(x, z, s = 1) {
   const g = new THREE.Group(); const pot = new THREE.Mesh(new THREE.CylinderGeometry(.45 * s, .35 * s, .8 * s, 16), M(0xffffff, { roughness: .4 }));
@@ -270,7 +270,7 @@ function flyTo(target, dist) {
 function render(d) {
   D0 = d; $('msg')?.remove();
   $('k1').textContent = d.total; $('k2').textContent = d.waiting; $('k3').textContent = d.agents.filter(a => a.items.length).length + '/' + d.agents.length;
-  d.agents.slice(0, 5).forEach((a, i) => buildRoom(i, a)); buildRoom(5, null);
+  d.agents.slice(0, 6).forEach((a, i) => buildRoom(i, a)); for (let i = Math.min(d.agents.length, 6); i < ROOMS.length; i++) buildRoom(i, null);
   [[0, [[-21, 0], [-8, 0], [-8, 0.1], [8, 0], [21, 0], [8, 0.1]], .45], [3, [[8, 2], [8, -14], [16, -14], [16, -2], [8, -2]], .35], [1, [[-8, 15], [8, 15], [16, 2], [-16, 2]], .3]].forEach(([ci, path, sp], k) => {
     const c = d.agents[ci] ? d.agents[ci].color : '#8a7dd8'; const g = person(c, 7 + k, false); scene.add(g); walkers.push({ g, path, t: k * 1.7, sp }); });
   plant(-22, 15, 1.3); plant(22, 15, 1.3); plant(22, -15, 1.3); plant(-22, -15, 1.3);
