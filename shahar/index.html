@@ -366,7 +366,7 @@ function build(d) {
 }
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
-  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(44, 160, 225); camera.position.copy(HOME); resize.done = 1; } }
+  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(20, 250, 285); camera.position.copy(HOME); resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function loop() {
