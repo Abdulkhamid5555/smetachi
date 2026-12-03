@@ -281,7 +281,10 @@ function openSheet(i) {
   <div class="hint">Xabar Jarvis chatiga "${esc(a.name)}:" belgisi bilan tushadi, u yerda Yuborish tugmasini bosasiz.</div>
   <ul style="margin-top:10px">${a.items.length ? a.items.slice().reverse().map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') : "<li>Bugun vazifa bo'lmadi</li>"}</ul>`;
   s.querySelector('.x').onclick = () => { s.classList.remove('open'); document.querySelectorAll('.dock button').forEach(b => b.classList.remove('act')); };
-  s.querySelector('#wb').onclick = () => { const t = s.querySelector('#wt').value.trim(); if (!t) return; const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(a.name + ': ' + t); try { tg.openTelegramLink(u); } catch (e) { location.href = u; } };
+  s.querySelector('#wb').onclick = async () => { const t = s.querySelector('#wt').value.trim(); if (!t) return; const msg = a.name + ': ' + t;
+    try { await navigator.clipboard.writeText(msg); } catch (e) {} try { localStorage.setItem('ofisDraft', msg); } catch (e) {}
+    const h = s.querySelector('.hint'); if (h) { h.style.color = '#ffd166'; h.textContent = "Chat ochiladi: matn yozish joyida turadi — YUBORISH tugmasini bosing. Matn nusxalandi, kerak bo'lsa joylashtiring."; }
+    const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1600); };
   s.classList.add('open'); try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
   const o = agentsObj[i]; if (o) flyTo(new THREE.Vector3(o.bot.position.x, 1.5, o.bot.position.z - 1), 16);
 }
