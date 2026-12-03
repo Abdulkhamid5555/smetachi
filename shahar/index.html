@@ -30,6 +30,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;back
 .sign b{font-size:12px;font-weight:800;color:#fff;background:#0b0c1ee6;border:1px solid var(--c);box-shadow:0 0 12px var(--c);border-radius:99px;padding:3px 10px;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .sign b s{text-decoration:none;width:7px;height:7px;border-radius:50%;background:#3ef08a;box-shadow:0 0 6px #3ef08a}.sign.off b s{background:#777;box-shadow:none}
 .sign small{font-size:10px;color:#ffe9b8;text-shadow:0 1px 4px #000;white-space:nowrap}
+.dist{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#b7bce8;opacity:.75;text-shadow:0 1px 4px #000;white-space:nowrap}
 .hq{font-size:15px;font-weight:900;letter-spacing:3px;color:#ffe2a0;text-shadow:0 0 12px #ffb52e,0 2px 6px #000;white-space:nowrap}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:76%;background:#101126;border-top:2px solid var(--c);border-radius:20px 20px 0 0;padding:16px;transform:translateY(105%);transition:.28s;overflow:auto}
 .sheet.open{transform:none}
@@ -95,30 +96,41 @@ const scene = new THREE.Scene();
 { const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, '#0b1240'); gr.addColorStop(.55, '#2a1a4a'); gr.addColorStop(.8, '#7a3b52'); gr.addColorStop(1, '#e0864a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
-scene.fog = new THREE.Fog(0x1a1438, 90, 210);
+scene.fog = new THREE.Fog(0x1a1438, 140, 360);
 { const sg = new THREE.BufferGeometry(), p = []; for (let i = 0; i < 500; i++) { const a = Math.random() * 6.28, r = 170 + Math.random() * 30, y = 40 + Math.random() * 110; p.push(Math.cos(a) * r, y, Math.sin(a) * r); }
   sg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .7, fog: false }))); }
 scene.add(new THREE.HemisphereLight(0x8a90ff, 0x1a1020, .7));
 const moon = new THREE.DirectionalLight(0xffd2a8, 1.1); moon.position.set(-60, 80, 40); moon.castShadow = true;
-moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, far: 260 }); scene.add(moon);
+moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, far: 320 }); scene.add(moon);
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o });
 
 const camera = new THREE.PerspectiveCamera(42, 1, .5, 600);
-const HOME = new THREE.Vector3(88, 82, 112); camera.position.copy(HOME);
+const HOME = new THREE.Vector3(34, 118, 168); camera.position.copy(HOME);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 12, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.42; controls.minDistance = 18; controls.maxDistance = 190;
+controls.target.set(0, 12, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.42; controls.minDistance = 18; controls.maxDistance = 300;
 controls.autoRotate = true; controls.autoRotateSpeed = .35;
 
-// yer, yo'llar
-const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 64), M(0x15161f, { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-const ROADS = [];
-function road(x, z, w, l, rot) { const r = new THREE.Mesh(new THREE.PlaneGeometry(w, l), M(0x24252f, { roughness: .9 })); r.rotation.x = -Math.PI / 2; r.rotation.z = rot || 0; r.position.set(x, .02, z); r.receiveShadow = true; scene.add(r);
-  for (let i = -l / 2 + 2; i < l / 2; i += 5) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.25, 2), new THREE.MeshBasicMaterial({ color: 0xe8d9a0 })); s.rotation.x = -Math.PI / 2; s.rotation.z = rot || 0;
-    const d = new THREE.Vector3(0, 0, i).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot || 0); s.position.set(x + d.x, .04, z + d.z); scene.add(s); } }
-for (const v of [-34, 0, 34]) { road(v, 0, 6, 200); road(0, v, 6, 200, Math.PI / 2); ROADS.push(['x', v], ['z', v]); }
-// markaz maydoni
-const plaza = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, .3, 48), M(0x3a3446, { roughness: .6 })); plaza.position.y = .15; plaza.receiveShadow = true; scene.add(plaza);
-const ring = new THREE.Mesh(new THREE.TorusGeometry(13, .15, 8, 80), new THREE.MeshBasicMaterial({ color: 0xffb52e })); ring.rotation.x = Math.PI / 2; ring.position.y = .35; scene.add(ring);
+// ---------- Toshkent xaritasi (shimol = -z, 1 birlik ~ 60 m, markaz = Amir Temur xiyoboni) ----------
+const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 72), M(0x14151d, { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const ROADM = M(0x26272f, { roughness: .9 }), LINEM = new THREE.MeshBasicMaterial({ color: 0xe8d9a0 });
+const SPOKES = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k * Math.PI / 4), RINGS = [62, 100];
+SPOKES.forEach(a => { const L = 110, r = new THREE.Mesh(new THREE.PlaneGeometry(5, L - 11), ROADM); r.rotation.x = -Math.PI / 2; r.rotation.z = -a + Math.PI / 2;
+  const m = 11 + (L - 11) / 2; r.position.set(Math.cos(a) * m, .02, Math.sin(a) * m); r.receiveShadow = true; scene.add(r);
+  for (let s = 14; s < L; s += 5) { const d = new THREE.Mesh(new THREE.PlaneGeometry(.22, 2), LINEM); d.rotation.x = -Math.PI / 2; d.rotation.z = -a + Math.PI / 2; d.position.set(Math.cos(a) * s, .04, Math.sin(a) * s); scene.add(d); } });
+RINGS.forEach(R => { const r = new THREE.Mesh(new THREE.RingGeometry(R - 3, R + 3, 128), ROADM); r.rotation.x = -Math.PI / 2; r.position.y = .03; r.receiveShadow = true; scene.add(r);
+  for (let k = 0; k < R * 1.25; k++) { const a = k / (R * 1.25) * Math.PI * 2, d = new THREE.Mesh(new THREE.PlaneGeometry(.22, 2), LINEM); d.rotation.x = -Math.PI / 2; d.rotation.z = -a; d.position.set(Math.cos(a) * R, .05, Math.sin(a) * R); scene.add(d); } });
+
+// Anhor kanali
+const CANAL = new THREE.CatmullRomCurve3([[32, -120], [8, -64], [-6, -40], [-13, -18], [-15, 2], [-12, 26], [-28, 70], [-58, 120]].map(([x, z]) => new THREE.Vector3(x, 0, z)));
+{ const t = new THREE.Mesh(new THREE.TubeGeometry(CANAL, 200, 2.3, 8, false), new THREE.MeshStandardMaterial({ color: 0x0e2e66, emissive: 0x1a5cff, emissiveIntensity: .45, roughness: .15, metalness: .4 }));
+  t.scale.y = .06; t.position.y = .06; scene.add(t); }
+const canalPts = CANAL.getSpacedPoints(120);
+const nearCanal = (x, z, d) => canalPts.some(p => Math.hypot(p.x - x, p.z - z) < d);
+
+// tog'lar (sharqda Chimyon tomoni)
+for (let i = 0; i < 16; i++) { const x = 190 + Math.random() * 60, z = -170 + i * 22 + Math.random() * 10, r = 22 + Math.random() * 22, h = 34 + Math.random() * 46;
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), M(0x262238, { flatShading: true })); m.position.set(x, h / 2 - 2, z); scene.add(m);
+  const sn = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .32, 7), M(0xdfe4ff, { flatShading: true, emissive: 0x30304a })); sn.position.set(x, h - 2 - h * .16 + .3, z); scene.add(sn); }
 
 // deraza teksturasi
 function winTex(col, lit) {
@@ -133,28 +145,80 @@ function tower(x, z, w, d, h, col, lit, rep) {
   const top = M(0x1c1e2a);
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mat, mat, top, top, mat, mat]); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
 }
-// fon binolari
-const ACX = -51, ACZ = 17;
-const SLOTS = [[17, -17], [17, 17], [-17, 17], [-22, -11], [51, -17], [51, 17], [-51, -17]];
-const occupied = (x, z) => Math.hypot(x, z) < 16 || ROADS.some(([a, v]) => Math.abs((a === 'x' ? x : z) - v) < 6) || [...SLOTS, [ACX, ACZ]].some(([sx, sz]) => Math.abs(x - sx) < 13 && Math.abs(z - sz) < 13);
-for (let i = 0; i < 130; i++) { const x = (Math.random() - .5) * 200, z = (Math.random() - .5) * 200; if (Math.hypot(x, z) > 100 || occupied(x, z) || (Math.abs(x) < 44 && Math.abs(z) < 44) || (x > 30 && z > 30 && Math.random() < .7)) continue;
-  const w = 4 + Math.random() * 5, h = 4 + Math.random() * (x + z > 40 ? 8 : 22); tower(x, z, w, w, h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .2); }
+function sign(html, cls) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return new CSS2DObject(d); }
+function tag(txt, x, z, y) { const s = sign(esc(txt), 'dist'); s.position.set(x, y || 1, z); scene.add(s); }
+
+// joylar
+const HQX = -26, HQZ = -12;              // Tashkent City
+const ACX = -75, ACZ = -35;              // Universitet (Olmazor)
+const PLACE = { smeta: [-60, 45, 'Chilonzor'], brend: [16, -86, 'Yunusobod'], montaj: [68, -30, "Mirzo Ulug'bek"], dizayn: [14, 42, 'Yakkasaroy'], dastur: [50, 15, 'IT Park'] };
+const EXTRA = [[40, 80, 'Mirobod'], [-85, 5, 'Uchtepa'], [75, 60, 'Yashnobod']];
+const TV = [-8, -74], IMOM = [-40, -62], CHORSU = [-38, -22];
+const KEEP = [[0, 0, 15], [HQX, HQZ, 16], [ACX, ACZ, 15], [...TV, 9], [...IMOM, 12], [...CHORSU, 10], ...Object.values(PLACE).map(p => [p[0], p[1], 11]), ...EXTRA.map(p => [p[0], p[1], 11])];
+function onRoad(x, z) { const r = Math.hypot(x, z), a = Math.atan2(z, x);
+  if (RINGS.some(R => Math.abs(r - R) < 6)) return true;
+  return SPOKES.some(s => { let d = Math.abs(((a - s + Math.PI * 3) % (Math.PI * 2)) - Math.PI); return d > Math.PI / 2 ? false : Math.sin(d) * r < 6.5 && Math.cos(d) > 0; }); }
+const free = (x, z, w) => !onRoad(x, z) && !nearCanal(x, z, 4 + w / 2) && !KEEP.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r + w / 2);
+
+// Amir Temur xiyoboni
+{ const park = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, .3, 48), M(0x1f3a26, { roughness: 1 })); park.position.y = .15; park.receiveShadow = true; scene.add(park);
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, .4, 32), M(0x8a8478)); pl.position.y = .3; scene.add(pl);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.2, 2.6, 16), M(0x5a4a3a, { metalness: .2 })); ped.position.y = 1.7; ped.castShadow = true; scene.add(ped);
+  const br = M(0x9a7440, { metalness: .8, roughness: .35, emissive: 0x2a1a05 });
+  const horse = new THREE.Mesh(new THREE.BoxGeometry(.9, 1, 2.4), br); horse.position.set(0, 3.5, 0); horse.castShadow = true; scene.add(horse);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.2, .6), br); neck.position.set(0, 4.3, 1.1); neck.rotation.x = -.4; scene.add(neck);
+  const rider = new THREE.Mesh(new THREE.CylinderGeometry(.3, .4, 1.4, 10), br); rider.position.set(0, 4.6, -.1); scene.add(rider);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.28, 10, 8), br); head.position.set(0, 5.5, -.1); scene.add(head);
+  for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, tr = new THREE.Mesh(new THREE.SphereGeometry(1 + Math.random() * .4, 8, 6), M(0x2f6a3a, { roughness: 1 })); tr.position.set(Math.cos(a) * 7.5, 1.6, Math.sin(a) * 7.5); tr.castShadow = true; scene.add(tr); }
+  const lamp = new THREE.PointLight(0xffd89a, 120, 22, 1.6); lamp.position.set(0, 7, 0); scene.add(lamp);
+  tag('Amir Temur xiyoboni', 0, 0, 9); }
+
+// teleminora
+const tvLights = [];
+{ const [x, z] = TV, st = M(0x9aa3b8, { metalness: .6, roughness: .4 });
+  for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2, leg = new THREE.Mesh(new THREE.CylinderGeometry(.35, .6, 16, 8), st); leg.position.set(x + Math.cos(a) * 2.6, 7.5, z + Math.sin(a) * 2.6); leg.rotation.z = Math.cos(a) * .2; leg.rotation.x = -Math.sin(a) * .2; leg.castShadow = true; scene.add(leg); }
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.55, 1, 62, 12), st); shaft.position.set(x, 31, z); shaft.castShadow = true; scene.add(shaft);
+  const pod = new THREE.Mesh(new THREE.CylinderGeometry(3, 2.4, 3, 20), M(0xc9d2e6, { metalness: .5, roughness: .3, emissive: 0x3a4a8a, emissiveIntensity: .6 })); pod.position.set(x, 50, z); scene.add(pod);
+  const pod2 = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1.4, 20), M(0xc9d2e6, { metalness: .5, emissive: 0x6a7aff, emissiveIntensity: .8 })); pod2.position.set(x, 53, z); scene.add(pod2);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.12, .3, 18, 6), M(0xd04040, { emissive: 0x501010 })); ant.position.set(x, 71, z); scene.add(ant);
+  for (const y of [20, 40, 62, 80]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.45, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a3a })); l.position.set(x, y, z); scene.add(l); tvLights.push(l); }
+  tag('Teleminora', x, z, 84); }
+
+// gumbazlar
+const TURQ = M(0x1fa9c4, { metalness: .3, roughness: .35, emissive: 0x0a4a60, emissiveIntensity: .8 }), SAND = M(0xcbb38a, { roughness: .9 });
+function dome(x, z, r, base) { const d = new THREE.Mesh(new THREE.CylinderGeometry(r * .9, r * .9, base, 24), SAND); d.position.set(x, base / 2, z); d.castShadow = true; scene.add(d);
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), TURQ); s.scale.y = 1.25; s.position.set(x, base, z); s.castShadow = true; scene.add(s); }
+function minaret(x, z, h) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.55, .75, h, 12), SAND); m.position.set(x, h / 2, z); m.castShadow = true; scene.add(m);
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.95, .7, 1, 12), SAND); b.position.set(x, h - 1.2, z); scene.add(b);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(.6, 1.6, 12), TURQ); c.position.set(x, h + .6, z); scene.add(c); }
+{ const [x, z] = IMOM; const base = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 9), SAND); base.position.set(x, 2, z); base.castShadow = true; scene.add(base);
+  dome(x - 3.5, z, 2.6, 4); dome(x + 3.5, z, 2.6, 4); minaret(x - 8.5, z + 4, 15); minaret(x + 8.5, z + 4, 15);
+  const gl = new THREE.PointLight(0xffe2b0, 90, 26, 1.6); gl.position.set(x, 5, z + 9); scene.add(gl); tag('Hazrati Imom', x, z, 20); }
+{ const [x, z] = CHORSU; dome(x, z, 7, 3); const gl = new THREE.PointLight(0x7fe0ff, 70, 22, 1.6); gl.position.set(x, 4, z + 9); scene.add(gl); tag('Chorsu', x, z, 13); }
+
+// tumanlar nomi
+[['Shayxontohur', -64, -44], ['Olmazor', -96, -60], ['Yunusobod', 30, -100], ['Chilonzor', -70, 62], ["Mirzo Ulug'bek", 85, -45], ['Yakkasaroy', 24, 56], ['Mirobod', 45, 92], ['Uchtepa', -98, 10], ['Yashnobod', 92, 72], ['Tashkent City', HQX - 12, HQZ + 12], ['Anhor', -20, 40]].forEach(([n, x, z]) => tag(n, x, z, .6));
+
+// fon binolari (zichlik markazga yaqin ko'proq)
+for (let i = 0; i < 520 && scene.children.length < 2600; i++) { const r = 16 + Math.pow(Math.random(), .8) * 100, a = Math.random() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, w = 3 + Math.random() * 3.5;
+  if (!free(x, z, w)) continue; const front = x + z > 60; const h = 3 + Math.random() * (front ? 5 : r < 45 ? 14 : 9);
+  tower(x, z, w, w * (.8 + Math.random() * .5), h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .2); }
+// Tashkent City shisha minoralari
+[[-17, -22, 5, 24], [-34, -4, 5, 20], [-36, -20, 4.5, 28], [-18, -2, 4, 16], [-28, -27, 4, 18]].forEach(([x, z, w, h]) => { if (!onRoad(x, z)) { const t = tower(x, z, w, w, h, '#9fd8ff', .55, 1); t.material[0].color.set(0x30506a); } });
 
 const agentsObj = [], buildings = [], cars = [];
 let D0 = null;
 
-function sign(html, cls) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return new CSS2DObject(d); }
-
 function hq() {
-  const g = new THREE.Group();
-  const base = tower(0, 0, 9, 9, 30, '#ffcf6b', .7, 1); base.position.y = 15.3;
-  const mid = tower(0, 0, 6.5, 6.5, 14, '#ffcf6b', .75, 1); mid.position.y = 37.3;
+  const X = HQX, Z = HQZ;
+  const base = tower(X, Z, 9, 9, 30, '#ffcf6b', .7, 1); base.position.y = 15.3;
+  const mid = tower(X, Z, 6.5, 6.5, 14, '#ffcf6b', .75, 1); mid.position.y = 37.3;
   const crown = new THREE.Mesh(new THREE.SphereGeometry(4.2, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffc04a, emissive: 0xffa01e, emissiveIntensity: 1.3, metalness: .6, roughness: .25 }));
-  crown.position.y = 44.3; scene.add(crown);
-  const spire = new THREE.Mesh(new THREE.CylinderGeometry(.12, .4, 9, 8), M(0xffe2a0, { emissive: 0xffc04a, emissiveIntensity: 1 })); spire.position.y = 52; scene.add(spire);
-  const pl = new THREE.PointLight(0xffb52e, 400, 70, 1.6); pl.position.set(0, 46, 0); scene.add(pl);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 3.5, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 80; scene.add(beam);
-  const s = sign('UNIMEB', 'hq'); s.position.set(0, 62, 0); scene.add(s);
+  crown.position.set(X, 44.3, Z); scene.add(crown);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(.12, .4, 9, 8), M(0xffe2a0, { emissive: 0xffc04a, emissiveIntensity: 1 })); spire.position.set(X, 52, Z); scene.add(spire);
+  const pl = new THREE.PointLight(0xffb52e, 400, 70, 1.6); pl.position.set(X, 46, Z); scene.add(pl);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 3.5, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false })); beam.position.set(X, 80, Z); scene.add(beam);
+  const s = sign('UNIMEB', 'hq'); s.position.set(X, 62, Z); scene.add(s);
   return crown;
 }
 const crown = hq();
@@ -165,13 +229,12 @@ function academy(x, z) {
   for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.45, .5, 7, 14), M(0xfaf6ee)); c.position.set(x - 8.4 + i * 2.4, 4.5, z + 5); c.castShadow = true; scene.add(c); }
   const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 12, 3.4, 4, 1), M(0xb08a4a, { metalness: .4, roughness: .4 })); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .62); roof.position.set(x, 9.7, z); roof.castShadow = true; scene.add(roof);
   const glow = new THREE.PointLight(0xffe0a0, 120, 30, 1.6); glow.position.set(x, 4, z + 9); scene.add(glow);
-  const s = sign(`<b style="--c:#ffcf6b"><s></s>Akademiya</b><small>agentlar o'qishi · tayyorlanmoqda</small>`, 'sign'); s.position.set(x, 14, z); scene.add(s);
+  const s = sign(`<b style="--c:#ffcf6b"><s></s>Akademiya</b><small>Universitet · tayyorlanmoqda</small>`, 'sign'); s.position.set(x, 14, z); scene.add(s);
   s.element.onclick = () => openAcademy();
-  return body;
 }
 
-function building(i, a, jami) {
-  const [x, z] = SLOTS[i - 1]; const col = a.color; const h = 14 + Math.min(34, Math.sqrt(jami) * 4.2);
+function building(i, a, jami, x, z, place) {
+  const col = a.color; const h = 14 + Math.min(34, Math.sqrt(jami) * 4.2);
   const pad = new THREE.Mesh(new THREE.BoxGeometry(14, .4, 14), M(0x2c2b38)); pad.position.set(x, .2, z); pad.receiveShadow = true; scene.add(pad);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(14.2, .1, 14.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); edge.position.set(x, .42, z); scene.add(edge);
   const b = tower(x, z, 8, 8, h, col, a.items.length ? .78 : .45); b.position.y = h / 2 + .4;
@@ -179,21 +242,25 @@ function building(i, a, jami) {
   const ant = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), M(0x999999)); ant.position.set(x + 2.5, h + 3, z + 2.5); scene.add(ant);
   const bl = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3355 })); bl.position.set(x + 2.5, h + 5.1, z + 2.5); scene.add(bl);
   const pl = new THREE.PointLight(col, 160, 26, 1.7); pl.position.set(x, 3, z + 7); scene.add(pl);
-  const s = sign(`<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(a.role)} · ${jami} ta ish</small>`, 'sign' + (a.items.length ? '' : ' off'));
+  const s = sign(`<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(place)} · ${jami} ta ish</small>`, 'sign' + (a.items.length ? '' : ' off'));
   s.position.set(x, h + 7, z); scene.add(s); s.element.onclick = () => openAgent(i);
-  buildings.push({ b, bl, h, x, z, i }); return b;
+  buildings.push({ b, bl, h, x, z, i });
 }
 
-function car(axis, v, dir, col, sp) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, .7, 2.6), M(col, { metalness: .5, roughness: .4 })); body.position.y = .55; g.add(body);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.2, .5, 1.3), M(0x111522, { metalness: .6, roughness: .2 })); top.position.set(0, 1.1, -.1); g.add(top);
-  const hl = new THREE.Mesh(new THREE.BoxGeometry(1.2, .2, .1), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(0, .6, 1.32); g.add(hl);
-  const tl = new THREE.Mesh(new THREE.BoxGeometry(1.2, .2, .1), new THREE.MeshBasicMaterial({ color: 0xff2040 })); tl.position.set(0, .6, -1.32); g.add(tl);
-  scene.add(g); cars.push({ g, axis, v: v + dir * 1.5, dir, t: Math.random() * 200, sp });
-}
+// mashinalar: radial ko'chalar va halqa yo'llarda
+function carMesh(col) { const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, .65, 2.4), M(col, { metalness: .5, roughness: .4 })); body.position.y = .5; g.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.1, .45, 1.2), M(0x111522, { metalness: .6, roughness: .2 })); top.position.set(0, 1, -.1); g.add(top);
+  const hl = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, .1), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(0, .55, 1.22); g.add(hl);
+  const tl = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, .1), new THREE.MeshBasicMaterial({ color: 0xff2040 })); tl.position.set(0, .55, -1.22); g.add(tl);
+  scene.add(g); return g; }
 const CC = [0xe8e8f0, 0x2b6cff, 0xff4d4d, 0xffc94a, 0x1d1d26, 0x3ad29f];
-ROADS.forEach(([a, v], k) => { for (let n = 0; n < 3; n++) car(a, v, n % 2 ? 1 : -1, CC[(k * 3 + n) % CC.length], 9 + Math.random() * 7); });
+SPOKES.forEach((a, k) => { for (let n = 0; n < 2; n++) cars.push({ g: carMesh(CC[(k + n) % 6]), type: 'ray', a, dir: n ? 1 : -1, t: Math.random() * 95, sp: 9 + Math.random() * 6 }); });
+RINGS.forEach((R, k) => { for (let n = 0; n < 7; n++) cars.push({ g: carMesh(CC[(k * 7 + n) % 6]), type: 'ring', R, dir: n % 2 ? 1 : -1, t: Math.random() * 6.28, sp: 8 + Math.random() * 5 }); });
+function moveCars(dt) { cars.forEach(c => {
+  if (c.type === 'ray') { c.t = (c.t + dt * c.sp) % 95; const s = c.dir > 0 ? 12 + c.t : 107 - c.t, o = c.dir > 0 ? 1.2 : -1.2;
+    c.g.position.set(Math.cos(c.a) * s - Math.sin(c.a) * o, 0, Math.sin(c.a) * s + Math.cos(c.a) * o); c.g.rotation.y = -c.a + (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2); }
+  else { c.t += c.dir * dt * c.sp / c.R; const r = c.R + (c.dir > 0 ? 1.2 : -1.2); c.g.position.set(Math.cos(c.t) * r, 0, Math.sin(c.t) * r); c.g.rotation.y = -c.t + (c.dir > 0 ? Math.PI : 0); } }); }
 
 // ---------- panel ----------
 const sheet = $('sheet');
@@ -234,9 +301,9 @@ $('zre').onclick = () => { closeSheet(); fly = { t: 0, p0: camera.position.clone
 function build(d) {
   D0 = d; const J = d.jami || {};
   $('k1').textContent = d.agents.length; $('k2').textContent = d.jami_all != null ? d.jami_all : d.total; $('k3').textContent = d.total;
-  const ja = d.agents[0]; buildings.push({ bl: new THREE.Object3D(), h: 46, x: 0, z: 0, i: 0 });
-  const js = sign(`<b style="--c:${ja.color}"><s></s>${esc(ja.name)}</b><small>bosh bino · ${J[ja.key] || 0} ta ish</small>`, 'sign' + (ja.items.length ? '' : ' off')); js.position.set(0, 50, 0); scene.add(js); js.element.onclick = () => openAgent(0);
-  d.agents.slice(1, 1 + SLOTS.length).forEach((a, k) => building(k + 1, a, J[a.key] || 0));
+  const ja = d.agents[0]; buildings.push({ bl: new THREE.Object3D(), h: 46, x: HQX, z: HQZ, i: 0 });
+  const js = sign(`<b style="--c:${ja.color}"><s></s>${esc(ja.name)}</b><small>Tashkent City · ${J[ja.key] || 0} ta ish</small>`, 'sign' + (ja.items.length ? '' : ' off')); js.position.set(HQX, 50, HQZ); scene.add(js); js.element.onclick = () => openAgent(0);
+  let ex = 0; d.agents.slice(1).forEach((a, k) => { const p = PLACE[a.key] || EXTRA[ex++]; if (p) building(k + 1, a, J[a.key] || 0, p[0], p[1], p[2]); });
   academy(ACX, ACZ);
   const dock = $('dock');
   d.agents.forEach((a, i) => { const b = document.createElement('button'); b.style.setProperty('--c', a.color); b.innerHTML = `<i></i>${esc(a.name)}`; b.onclick = () => openAgent(i); dock.appendChild(b); });
@@ -249,14 +316,13 @@ function build(d) {
 }
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
-  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(96, 96, 124); camera.position.copy(HOME); resize.done = 1; } }
+  camera.fov = w < h ? 58 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(44, 160, 225); camera.position.copy(HOME); resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function loop() {
   const dt = Math.min(clock.getDelta(), .05), T = clock.elapsedTime;
   if (fly) { fly.t = Math.min(1, fly.t + dt * 1.2); const e = 1 - Math.pow(1 - fly.t, 3); camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e); if (fly.t >= 1) fly = null; }
-  cars.forEach(c => { c.t += dt * c.sp; const p = ((c.t % 200) + 200) % 200 - 100; const s = c.dir * p;
-    if (c.axis === 'x') { c.g.position.set(c.v, 0, s); c.g.rotation.y = c.dir > 0 ? 0 : Math.PI; } else { c.g.position.set(s, 0, c.v); c.g.rotation.y = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; } });
+  moveCars(dt); tvLights.forEach((l, k) => { l.visible = Math.sin(T * 2.4 + k * .6) > -.2; });
   buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
   crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
