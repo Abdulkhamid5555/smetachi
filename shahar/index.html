@@ -31,6 +31,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 10px 14px;back
 .sign b s{text-decoration:none;width:7px;height:7px;border-radius:50%;background:#3ef08a;box-shadow:0 0 6px #3ef08a}.sign.off b s{background:#777;box-shadow:none}
 .sign small{font-size:10px;color:#ffe9b8;text-shadow:0 1px 4px #000;white-space:nowrap}
 .dist{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#b7bce8;opacity:.75;text-shadow:0 1px 4px #000;white-space:nowrap}
+.sign.busy b{animation:bz 1.2s ease-in-out infinite}@keyframes bz{50%{box-shadow:0 0 18px #3dff9a}}
 .sign.mini b{font-size:10px;padding:2px 7px}.sign.mini small{font-size:9px}
 .proj{font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--c);text-shadow:0 0 10px var(--c),0 2px 6px #000;white-space:nowrap}
 .hq{font-size:15px;font-weight:900;letter-spacing:3px;color:#ffe2a0;text-shadow:0 0 12px #ffb52e,0 2px 6px #000;white-space:nowrap}
@@ -252,7 +253,10 @@ function building(i, a, jami, x, z, pm, proj) {
   const s = sign(pm ? `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(proj.name)} · ${proj.n} agent · bugun ${proj.today}</small>`
                     : `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${jami} ta ish</small>`, 'sign' + (pm ? '' : ' mini') + (a.items.length ? '' : ' off'));
   s.position.set(x, h + (pm ? 9 : 4), z); scene.add(s); s.element.onclick = () => openAgent(i); if (!pm) miniLabels.push(s);
-  buildings.push({ b, bl, h, x, z, i, pm });
+  let ring = null; const oc = a.ochiq || [];
+  if (oc.length) { ring = new THREE.Mesh(new THREE.TorusGeometry(w * .75, .22, 8, 40), new THREE.MeshBasicMaterial({ color: 0x3dff9a })); ring.rotation.x = Math.PI / 2; ring.position.set(x, h + 1.6, z); scene.add(ring);
+    const bz = sign(`<b style="--c:#3dff9a"><s></s>⚙ ishlayapti · ${oc.length}</b>`, 'sign busy'); bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
+  buildings.push({ b, bl, h, x, z, i, pm, ring });
 }
 
 // mashinalar: radial ko'chalar va halqa yo'llarda
@@ -283,12 +287,13 @@ function openAgent(i) {
   <div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
   <h3>Akademiya</h3>${stgHtml(a.key)}
   <div class="hint">${esc(akd(a.key).izoh || "O'qish dasturi hali boshlanmagan.")}</div>
+  ${(a.ochiq || []).length ? `<h3>Ochiq vazifalar</h3><ul>${a.ochiq.map(v => `<li><b>#${v[0]} · ${esc(v[2])}</b>${esc(v[1])}</li>`).join('')}</ul>` : ''}
   <h3>Bugungi ishlar</h3><ul>${li}</ul>
   <div class="wr"><textarea id="wt" placeholder="${esc(a.name)}ga vazifa yozing..."></textarea><button id="wb">Yubor</button></div>
   <div class="hint" id="wh">Chat ochiladi: matn yozish joyida turadi — Yuborish tugmasini bosing.</div>
   <a class="go" id="og" href="${$('tooff').getAttribute('href')}">🏢 Ofisga kirish</a>`;
   $('cx').onclick = closeSheet; sheet.classList.add('open');
-  $('wb').onclick = async () => { const t = $('wt').value.trim(); if (!t) return; const msg = a.name + ': ' + t;
+  $('wb').onclick = async () => { const t = $('wt').value.trim(); if (!t) return; const P = a.proj && D0.PR && D0.PR[a.proj]; const msg = 'Vazifa -> ' + a.name + (P ? ' (' + P.name + ' P.M. orqali)' : '') + ': ' + t;
     try { await navigator.clipboard.writeText(msg); } catch (e) {}
     $('wh').style.color = '#ffd166'; $('wh').textContent = "Chat ochiladi — YUBORISH tugmasini bosing. Matn nusxalandi, kerak bo'lsa joylashtiring.";
     const u = 'https://t.me/soqqa007bot?text=' + encodeURIComponent(msg); setTimeout(() => { try { tg.openTelegramLink(u); tg.close(); } catch (e) { location.href = u; } }, 1600); };
@@ -370,6 +375,7 @@ function loop() {
   moveCars(dt); tvLights.forEach((l, k) => { l.visible = Math.sin(T * 2.4 + k * .6) > -.2; });
   buildings.forEach((B, k) => { B.bl.visible = Math.sin(T * 3 + k) > 0; });
   arcs.forEach(a => { a.t = (a.t + dt * .35) % 1; a.dot.position.copy(a.cv.getPoint(a.t)); });
+  buildings.forEach(B => { if (B.ring) { B.ring.position.y = B.h + 1.6 + Math.sin(T * 3 + B.i) * .8; B.ring.scale.setScalar(1 + Math.sin(T * 4 + B.i) * .08); } });
   { const far = camera.position.distanceTo(controls.target) > 150; if (far !== loop.far) { loop.far = far; miniLabels.forEach(l => { l.visible = !far; }); } }
   crown.material.emissiveIntensity = 1.1 + Math.sin(T * 1.5) * .3;
   controls.update(); renderer.render(scene, camera); lr.render(scene, camera); requestAnimationFrame(loop);
