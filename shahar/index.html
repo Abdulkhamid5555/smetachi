@@ -90,6 +90,7 @@ body.inside .ticker{opacity:.35}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0d0e22'); tg.setBackgroundColor('#05060f'); tg.disableVerticalSwipes(); } catch (e) {} }
@@ -119,7 +120,8 @@ async function load() {
 // ---------- sahna ----------
 const canvas = $('c3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const MOB = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.shadowMap.enabled = !MOB; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 const lr = new CSS2DRenderer({ element: $('lbl') });
 const scene = new THREE.Scene();
@@ -158,9 +160,10 @@ const canalPts = CANAL.getSpacedPoints(120);
 const nearCanal = (x, z, d) => canalPts.some(p => Math.hypot(p.x - x, p.z - z) < d);
 
 // tog'lar (sharqda Chimyon tomoni)
+const MTM = M(0x262238, { flatShading: true }), SNM = M(0xdfe4ff, { flatShading: true, emissive: 0x30304a }), TREEM = M(0x2f6a3a, { roughness: 1 });
 for (let i = 0; i < 16; i++) { const x = 190 + Math.random() * 60, z = -170 + i * 22 + Math.random() * 10, r = 22 + Math.random() * 22, h = 34 + Math.random() * 46;
-  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), M(0x262238, { flatShading: true })); m.position.set(x, h / 2 - 2, z); scene.add(m);
-  const sn = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .32, 7), M(0xdfe4ff, { flatShading: true, emissive: 0x30304a })); sn.position.set(x, h - 2 - h * .16 + .3, z); scene.add(sn); }
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), MTM); m.position.set(x, h / 2 - 2, z); scene.add(m);
+  const sn = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .32, 7), SNM); sn.position.set(x, h - 2 - h * .16 + .3, z); scene.add(sn); }
 
 // deraza teksturasi
 function winTex(col, lit) {
@@ -169,12 +172,27 @@ function winTex(col, lit) {
   for (let y = 6; y < 256; y += 16) for (let x = 6; x < 128; x += 16) { const on = Math.random() < lit; g.fillStyle = on ? (Math.random() < .5 ? col : '#ffe3a3') : '#1a1c2c'; g.globalAlpha = on ? .45 + Math.random() * .4 : 1; g.fillRect(x, y, 10, 10); }
   g.globalAlpha = 1; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-function tower(x, z, w, d, h, col, lit, rep) {
-  const t = winTex(col, lit); t.repeat.set(Math.max(1, w / 3.2), Math.max(1, h / 6.5) * (rep || 1));
-  const mat = new THREE.MeshStandardMaterial({ color: 0x2a2d3d, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .55, roughness: .5, metalness: .3 });
-  const top = M(0x1c1e2a);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mat, mat, top, top, mat, mat]); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+const MATC = {}, MERGE = {};
+function towerMat(col, lit) { const v = (Math.random() * 3) | 0, k = col + '|' + Math.round(lit * 10) + '|' + v; if (MATC[k]) return MATC[k];
+  const t = winTex(col, lit); return MATC[k] = new THREE.MeshStandardMaterial({ color: 0x2a2d3d, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .55, roughness: .5, metalness: .3 }); }
+function towerGeo(w, d, h, rep) { // deraza takrori UV orqali (tekstura umumiy), tom — teksturaning qorong'i chetidan
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, sv = Math.max(1, h / 6.5) * (rep || 1);
+  for (let f = 0; f < 6; f++) { const su = Math.max(1, (f < 2 ? d : w) / 3.2);
+    for (let k = 0; k < 4; k++) { const i = f * 4 + k; if (f === 2 || f === 3) uv.setXY(i, .015, .5); else uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); } }
+  return g; }
+function tower(x, z, w, d, h, col, lit, rep, merge) {
+  const mat = towerMat(col, lit), g = towerGeo(w, d, h, rep);
+  if (merge) { g.translate(x, h / 2, z); (MERGE[mat.uuid] || (MERGE[mat.uuid] = { mat, geos: [] })).geos.push(g); return null; }
+  const m = new THREE.Mesh(g, mat); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
 }
+function flushMerge() { Object.values(MERGE).forEach(B => { const m = new THREE.Mesh(mergeGeometries(B.geos), B.mat); m.castShadow = m.receiveShadow = true; scene.add(m); B.geos.forEach(g => g.dispose()); }); for (const k in MERGE) delete MERGE[k]; }
+// bir xil materialli statik bo'laklarni bitta chizmaga birlashtirish (yo'l chiziqlari, daraxtlar, tog'lar...)
+function mergeStatic() { scene.updateMatrixWorld(true); const G = {};
+  scene.children.slice().forEach(o => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.userData.keep) return;
+    const g = o.geometry, sig = o.material.uuid + '|' + Object.keys(g.attributes).sort().join(',') + '|' + (g.index ? 1 : 0); (G[sig] || (G[sig] = [])).push(o); });
+  let n = 0; Object.values(G).forEach(L => { if (L.length < 3) return; const m = new THREE.Mesh(mergeGeometries(L.map(o => o.geometry.clone().applyMatrix4(o.matrixWorld))), L[0].material);
+    m.castShadow = L.some(o => o.castShadow); m.receiveShadow = L.some(o => o.receiveShadow); L.forEach(o => { scene.remove(o); o.geometry.dispose(); }); scene.add(m); n += L.length; });
+  return n; }
 function sign(html, cls) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return new CSS2DObject(d); }
 function tag(txt, x, z, y) { const s = sign(esc(txt), 'dist'); s.position.set(x, y || 1, z); scene.add(s); }
 
@@ -200,7 +218,7 @@ function spot(cx, cz, w) { for (let r = 0; r < 60; r += 2.5) for (let k = 0, n =
   const neck = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.2, .6), br); neck.position.set(0, 4.3, 1.1); neck.rotation.x = -.4; scene.add(neck);
   const rider = new THREE.Mesh(new THREE.CylinderGeometry(.3, .4, 1.4, 10), br); rider.position.set(0, 4.6, -.1); scene.add(rider);
   const head = new THREE.Mesh(new THREE.SphereGeometry(.28, 10, 8), br); head.position.set(0, 5.5, -.1); scene.add(head);
-  for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, tr = new THREE.Mesh(new THREE.SphereGeometry(1 + Math.random() * .4, 8, 6), M(0x2f6a3a, { roughness: 1 })); tr.position.set(Math.cos(a) * 7.5, 1.6, Math.sin(a) * 7.5); tr.castShadow = true; scene.add(tr); }
+  for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, tr = new THREE.Mesh(new THREE.SphereGeometry(1 + Math.random() * .4, 8, 6), TREEM); tr.position.set(Math.cos(a) * 7.5, 1.6, Math.sin(a) * 7.5); tr.castShadow = true; scene.add(tr); }
   const lamp = new THREE.PointLight(0xffd89a, 120, 22, 1.6); lamp.position.set(0, 7, 0); scene.add(lamp);
   tag('Amir Temur xiyoboni', 0, 0, 9); }
 
@@ -233,9 +251,10 @@ function minaret(x, z, h) { const m = new THREE.Mesh(new THREE.CylinderGeometry(
 function fillCity() {
 for (let i = 0; i < 520 && scene.children.length < 2600; i++) { const r = 16 + Math.pow(Math.random(), .8) * 100, a = Math.random() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, w = 3 + Math.random() * 3.5;
   if (!free(x, z, w)) continue; const front = x + z > 60; const h = 3 + Math.random() * (front ? 5 : r < 45 ? 14 : 9);
-  tower(x, z, w, w * (.8 + Math.random() * .5), h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .2); }
+  tower(x, z, w, w * (.8 + Math.random() * .5), h, ['#7fb4ff', '#ff9bd6', '#9fffe0'][i % 3], .2, 1, true); }
+flushMerge();
 // Tashkent City shisha minoralari
-[[-17, -22, 5, 24], [-34, -4, 5, 20], [-36, -20, 4.5, 28], [-18, -2, 4, 16], [-28, -27, 4, 18]].forEach(([x, z, w, h]) => { if (free(x, z, w + 1)) { const t = tower(x, z, w, w, h, '#9fd8ff', .55, 1); t.material[0].color.set(0x30506a); } });
+[[-17, -22, 5, 24], [-34, -4, 5, 20], [-36, -20, 4.5, 28], [-18, -2, 4, 16], [-28, -27, 4, 18]].forEach(([x, z, w, h]) => { if (free(x, z, w + 1)) { const t = tower(x, z, w, w, h, '#9fd8ff', .55, 1); t.material.color.set(0x30506a); } });
 
 }
 const agentsObj = [], buildings = [], cars = [], miniLabels = [], arcs = [];
@@ -388,7 +407,7 @@ function build(d) {
   btn('Glavniy ofis', '#3b82f6', () => openProject('hq'));
   Object.values(PR).forEach(p => btn(esc(p.name), p.color, () => openProject(p.key)));
   btn('💼 Mijozlar', '#ffb020', openClients); btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
-  D0.PR = PR;
+  D0.PR = PR; const merged = mergeStatic(); if (new URLSearchParams(location.search).has('perf')) console.log('MERGED', merged);
   const all = []; d.agents.forEach(a => a.items.forEach(t => all.push([t[0], a, t[1]]))); all.sort((x, y) => x[0] < y[0] ? 1 : -1);
   const run = all.slice(0, 14).map(([t, a, m]) => `<span><b style="color:${a.color}">${esc(t)} ${esc(a.name)}</b>${esc(short(m))}</span>`).join('') || '<span>Bugun hali ish yo\'q</span>';
   $('run').innerHTML = run + run;
@@ -400,7 +419,9 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
   camera.fov = w < h ? 74 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(14, 215, 235); HOMET.set(8, 12, -38); camera.position.copy(HOME); controls.target.copy(HOMET); scene.fog.far = 480; resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
+let fr = 0;
 function loop() {
+  if (MOB && !VO.on && (fr++ & 1)) { requestAnimationFrame(loop); return; }
   const dt = Math.min(clock.getDelta(), .05), T = clock.elapsedTime;
   if (fly) { fly.t = Math.min(1, fly.t + dt * 1.2); const e = 1 - Math.pow(1 - fly.t, 3); camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e); if (fly.t >= 1) fly = null; }
   moveCars(dt); tvLights.forEach((l, k) => { l.visible = Math.sin(T * 2.4 + k * .6) > -.2; });
