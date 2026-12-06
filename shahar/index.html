@@ -178,7 +178,7 @@ async function load() {
 const canvas = $('c3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 const MOB = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-const DESK = !MOB && innerWidth >= 1000; if (DESK) document.body.classList.add('desk');
+const DESK = innerWidth >= 1000 && innerHeight >= 560 && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); if (DESK) document.body.classList.add('desk');
 renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.shadowMap.enabled = !MOB; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 const lr = new CSS2DRenderer({ element: $('lbl') });
