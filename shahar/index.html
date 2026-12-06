@@ -111,6 +111,19 @@ body.desk.sopen .ctl{right:432px}
 body.desk.sopen .vbtn{right:434px}body.desk.sopen .vlab{right:428px}
 #side .foot{padding:9px 14px;border-top:1px solid #ffffff14;font-size:10.5px;color:#8f8cc0}
 
+
+.now{background:#0f2a1c;border:1px solid #3ef08a55;border-radius:12px;padding:9px 11px;margin:4px 0 8px;font-size:12.5px;line-height:1.45;color:#d9ffe9}
+.now b{color:#3ef08a;margin-right:6px}.now.rec{background:#1d1a0c;border-color:#ffcf6b55;color:#fff3d1}.now.rec b{color:#ffcf6b}
+.bar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1fbf74,#3ef08a);animation:barm 2.4s ease-in-out infinite}
+@keyframes barm{0%{width:15%}60%{width:85%}100%{width:15%}}
+.sign.busy small.tk{max-width:170px;white-space:normal;text-align:center;line-height:1.25;font-size:9.5px;color:#d9ffe9}
+.sign.kan b{font-size:13px}.sign.kan small{font-size:10.5px}
+#side .seg{display:flex;margin:6px 12px 2px;border:1px solid #ffffff22;border-radius:9px;overflow:hidden}
+#side .seg button{flex:1;border:0;background:transparent;color:#a9a6d6;font-size:12px;font-weight:700;padding:6px;cursor:pointer}#side .seg button.on{background:#ffffff1a;color:#fff}
+#side .ag small.nw{color:#7dffb5}#side .ag small.nw.rec{color:#ffd98a}
+#side .live{margin:8px 4px 2px;padding:8px;border-radius:10px;background:#0f2a1c;border:1px solid #3ef08a44}
+#side .live h4{color:#3ef08a;padding:0 4px 4px}
+.kst{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0 10px}.kst div{background:#ffffff0c;border-radius:10px;padding:8px;text-align:center}.kst b{display:block;font-size:19px;color:var(--c)}.kst small{font-size:10px;color:#a9a6d6}
 .msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:9;background:#05060f;color:#cfcdf0;font-size:14px}
 </style></head><body>
 <aside id="side"><div class="brand"><h2>AI agentlar <b>shahri</b></h2><small id="sdsub"></small></div>
@@ -344,7 +357,7 @@ function building(i, a, jami, x, z, pm, proj) {
   s.position.set(x, h + (pm ? 9 : 4), z); scene.add(s); s.element.onclick = () => openAgent(i); if (!pm) miniLabels.push(s);
   let ring = null; const oc = a.ochiq || [];
   if (oc.length) { ring = new THREE.Mesh(new THREE.TorusGeometry(w * .75, .22, 8, 40), new THREE.MeshBasicMaterial({ color: 0x3dff9a })); ring.rotation.x = Math.PI / 2; ring.position.set(x, h + 1.6, z); scene.add(ring);
-    const bz = sign(`<b style="--c:#3dff9a"><s></s>⚙ ishlayapti · ${oc.length}</b>`, 'sign busy'); bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
+    const bz = sign(`<b style="--c:#3dff9a"><s></s>⚙ ishlayapti · ${oc.length}</b><small class="tk">${esc(String(oc[0][1]).slice(0, 60))}${String(oc[0][1]).length > 60 ? '…' : ''}</small>`, 'sign busy'); bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
   buildings.push({ b, bl, h, x, z, i, pm, ring });
 }
 
@@ -368,13 +381,62 @@ const akd = k => (D0 && D0.akademiya && D0.akademiya.agentlar && D0.akademiya.ag
 function stgHtml(k) { const B = (D0 && D0.akademiya && D0.akademiya.bosqichlar) || ['Bilim', 'Hayotiy topshiriq', 'Imtihon', 'Tekshiruv', 'Zachyot'], h = akd(k).holat;
   return '<div class="stg">' + B.map((b, j) => `<span class="${h[j] || 'kutish'}">${esc(b)}</span>`).join('') + '</div>'; }
 const sheet = $('sheet');
+
+// ===== Hozirgi ish (jonli) va bo'limlar =====
+function nowTask(a) { const oc = a.ochiq || []; if (oc.length) return { t: oc[0][1], n: oc.length, rec: false };
+  const it = a.items[a.items.length - 1]; if (!it) return null; const m = /^(\d\d):(\d\d)/.exec(it[0]); if (!m) return null;
+  const d = new Date(), mins = d.getHours() * 60 + d.getMinutes() - (+m[1] * 60 + +m[2]); return mins >= 0 && mins <= 90 ? { t: it[1], n: 0, rec: true, ago: mins } : null; }
+function nowHtml(a) { const w = nowTask(a); if (!w) return '';
+  return w.rec ? `<div class="now rec"><b>Hozirgina (${w.ago} daq oldin)</b>${esc(short(w.t))}</div>`
+               : `<div class="now"><b>⚙ Hozir ishlayapti${w.n > 1 ? ' · ' + w.n + ' vazifa' : ''}</b>${esc(short(w.t))}<div class="bar"><i></i></div></div>`; }
+const DEPTS = [
+  { k: 'boshqaruv', n: 'Boshqaruv', c: '#3b82f6', a: ['jarvis', 'unimeb_pm', 'brend_pm', 'yt_pm'] },
+  { k: 'montaj', n: 'Montaj xonasi', c: '#8b5cf6', a: ['montaj', 'yt_montaj'] },
+  { k: 'dizayn', n: 'Dizayn studiyasi', c: '#10b981', a: ['dizayn', 'yt_oblojka'] },
+  { k: 'matn', n: 'Matn va ssenariy', c: '#f9a8d4', a: ['kopi', 'yt_ssenariy', 'yt_seo'] },
+  { k: 'tahlil', n: 'Tahlil markazi', c: '#a78bfa', a: ['btahlil', 'yt_tahlil', 'yt_trend', 'raqobat'] },
+  { k: 'marketing', n: 'Marketing va brend', c: '#fb7185', a: ['brend', 'market', 'hamjam'] },
+  { k: 'savdo', n: 'Savdo va moliya', c: '#ffb020', a: ['sotuv', 'smeta', 'moliya'] },
+  { k: 'ishlab', n: 'Ishlab chiqarish', c: '#94a3b8', a: ['zamer', 'taminot', 'ishlab', 'sifat'] },
+  { k: 'texnik', n: 'Texnik bo\'lim', c: '#06b6d4', a: ['dastur'] }];
+function deptOf(key) { const d = DEPTS.find(d => d.a.includes(key)); return d ? d.k : 'texnik'; }
+function openDepts() {
+  sheet.style.setProperty('--c', '#8b5cf6');
+  const body = DEPTS.map(dp => { const ags = D0.agents.map((a, i) => [a, i]).filter(([a]) => deptOf(a.key) === dp.k); if (!ags.length) return '';
+    const busy = ags.filter(([a]) => nowTask(a)).length, today = ags.reduce((s, [a]) => s + a.items.length, 0);
+    return `<h3 style="color:${dp.c}">${esc(dp.n)} · ${ags.length} agent · bugun ${today}${busy ? ' · ⚙ ' + busy + ' band' : ''}</h3><ul>` + ags.map(([a, i]) => { const w = nowTask(a);
+      return `<li data-i="${i}" style="cursor:pointer"><b style="color:${a.color}">${esc(a.name)}</b>${w ? (w.rec ? '🟡 ' : '🟢 ') + esc(short(w.t)) : '<span style="color:#8f8cc0">' + esc(a.role) + ' · dam</span>'}</li>`; }).join('') + '</ul>'; }).join('');
+  sheet.innerHTML = `<div class="sh"><div class="av">🗂</div><div><b>Bo'limlar</b><small>vazifa turi bo'yicha: kim hozir nima qilyapti</small></div><button class="x" id="cx">✕</button></div>${body}`;
+  $('cx').onclick = closeSheet; sheet.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => openAgent(+li.dataset.i)); sheet.classList.add('open');
+}
+const KANB = {};
+function openChannel(k) { const K = ((D0.kanallar || {}).kanallar || []).find(x => x.key === k); if (!K) return; sheet.style.setProperty('--c', K.color);
+  const yt = (D0.agents || []).filter(a => a.proj === 'yt'), fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n;
+  sheet.innerHTML = `<div class="sh"><div class="av">▶</div><div><b>${esc(K.name)}</b><small>YouTube kanali · yangilandi ${esc((D0.kanallar.vaqt || '').replace('T', ' '))}</small></div><button class="x" id="cx">✕</button></div>
+  <div class="kst"><div><b>${fmt(K.obunachi)}</b><small>obunachi</small></div><div><b>${K.video}</b><small>ochiq video</small></div><div><b>${fmt(K.korish)}</b><small>ko'rish</small></div></div>
+  ${K.top ? `<h3>Eng ko'p ko'rilgan</h3><ul><li><b>${fmt(K.top[1])}</b>${esc(K.top[0])}</li></ul>` : ''}
+  <div class="hint">Jadvalga qo'yilgan (hali chiqmagan) videolar bu yerda sanalmaydi. Raqamlar 3 soatda bir yangilanadi.</div>
+  <h3>Kanal jamoasi</h3><ul>${yt.map(a => `<li data-i="${D0.agents.indexOf(a)}" style="cursor:pointer"><b>${esc(a.name)}</b>${nowTask(a) ? '🟢 ' + esc(short(nowTask(a).t)) : esc(a.role)}</li>`).join('')}</ul>`;
+  $('cx').onclick = closeSheet; sheet.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => openAgent(+li.dataset.i)); sheet.classList.add('open');
+  const B = KANB[k]; if (B) flyTo(new THREE.Vector3(B.x, B.h * .5, B.z), 40 + B.h * .6);
+}
+function channelTower(K, x, z) { const views = K.korish || 0, h = 16 + Math.min(40, Math.sqrt(views) * .9), w = 9, col = K.color;
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(w + 4, .4, w + 4), M(0x2c2b38)); pad.position.set(x, .2, z); scene.add(pad);
+  const b = tower(x, z, w, w, h, col, .85); b.position.y = h / 2 + .4;
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(w * .8, w * .45), new THREE.MeshBasicMaterial({ map: canTex(256, 144, (g, W, H) => { g.fillStyle = '#ff0033'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(W * .4, H * .28); g.lineTo(W * .64, H * .5); g.lineTo(W * .4, H * .72); g.fill(); }) }));
+  scr.position.set(x, h * .72, z + w / 2 + .05); scene.add(scr); const scr2 = scr.clone(); scr2.rotation.y = Math.PI; scr2.position.z = z - w / 2 - .05; scene.add(scr2);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(w + .4, .6, w + .4), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.3 })); cap.position.set(x, h + .7, z); scene.add(cap);
+  const fmt = n => n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n;
+  const sg = sign(`<b style="--c:${col}"><s></s>▶ ${esc(K.name)}</b><small>${fmt(K.obunachi)} obunachi · ${K.video} video · ${fmt(views)} ko'rish</small>`, 'sign kan'); sg.position.set(x, h + 6, z); scene.add(sg);
+  sg.element.onclick = () => openChannel(K.key); KANB[K.key] = { x, z, h };
+}
 function closeSheet() { sheet.classList.remove('open'); }
 function openAgent(i) {
   document.querySelectorAll('#side .ag').forEach(e => e.classList.toggle('sel', +e.dataset.i === i));
   const a = D0.agents[i], jami = (D0.jami || {})[a.key] || 0; sheet.style.setProperty('--c', a.color);
   const li = a.items.slice().reverse().slice(0, 8).map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') || '<li>Bugun hali ish yo\'q.</li>';
   sheet.innerHTML = `<div class="sh"><div class="av">${esc(a.name[0])}</div><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div><button class="x" id="cx">✕</button></div>
-  <div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
+  ${nowHtml(a)}<div class="st"><div><b>${a.items.length}</b><small>bugun</small></div><div><b>${jami}</b><small>jami ish</small></div><div><b>${a.items.length ? 'faol' : 'dam'}</b><small>holat</small></div></div>
   <h3>Akademiya</h3>${stgHtml(a.key)}
   <div class="hint">${esc(akd(a.key).izoh || "O'qish dasturi hali boshlanmagan.")}</div>
   ${(a.ochiq || []).length ? `<h3>Ochiq vazifalar</h3><ul>${a.ochiq.map(v => `<li><b>#${v[0]} · ${esc(v[2])}</b>${esc(v[1])}</li>`).join('')}</ul>` : ''}
@@ -448,10 +510,12 @@ function build(d) {
   order.forEach(([a, i]) => { const pm = a.key.endsWith('_pm'), c = CAMPUS[a.proj] || CAMPUS.hq, p = spot(c[0], c[1], pm ? 13 : 9); if (p) building(i, a, J[a.key] || 0, p[0], p[1], pm, PR[a.proj] || { name: '', n: 0, today: 0 }); });
   Object.values(PR).forEach(p => { const c = CAMPUS[p.key]; const t = sign(esc(p.name), 'proj'); t.element.style.setProperty('--c', p.color); t.position.set(c[0], 1, c[1] + 17); scene.add(t);
     const ring = new THREE.Mesh(new THREE.RingGeometry(21, 21.6, 72), new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: .45, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(c[0], .09, c[1]); scene.add(ring); });
+  ((d.kanallar || {}).kanallar || []).forEach(K => { const c = CAMPUS.yt, p = spot(c[0] + 6, c[1] + 6, 13); if (p) channelTower(K, p[0], p[1]); });
   academy(ACX, ACZ); fillCity();
   const dock = $('dock'); const btn = (txt, col, fn) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.innerHTML = `<i></i>${txt}`; b.onclick = fn; dock.appendChild(b); };
   btn('Glavniy ofis', '#3b82f6', () => openProject('hq'));
   Object.values(PR).forEach(p => btn(esc(p.name), p.color, () => openProject(p.key)));
+  btn('🗂 Bo\'limlar', '#8b5cf6', openDepts); ((d.kanallar || {}).kanallar || []).forEach(K => btn('▶ ' + esc(K.name), K.color, () => openChannel(K.key)));
   btn('💼 Mijozlar', '#ffb020', openClients); btn('🏛 Majlis', '#ffcf6b', openMajlis); btn('Akademiya', '#ffcf6b', openAcademy);
   D0.PR = PR; const merged = mergeStatic(); if (new URLSearchParams(location.search).has('perf')) console.log('MERGED', merged);
   const all = []; d.agents.forEach(a => a.items.forEach(t => all.push([t[0], a, t[1]]))); all.sort((x, y) => x[0] < y[0] ? 1 : -1);
@@ -465,20 +529,26 @@ function buildSide(d, PR) {
   const menu = $('smenu'); const mb = (txt, col, fn) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.innerHTML = `<i></i>${txt}`; b.onclick = fn; menu.appendChild(b); };
   mb('Glavniy ofis', '#3b82f6', () => openProject('hq'));
   Object.values(PR).forEach(p => mb(esc(p.name), p.color, () => openProject(p.key)));
+  mb('🗂 Bo\'limlar', '#8b5cf6', openDepts); ((d.kanallar || {}).kanallar || []).forEach(K => mb('▶ ' + esc(K.name), K.color, () => openChannel(K.key)));
   mb('💼 Mijozlar', '#ffb020', openClients); mb('🏛 Majlis', '#ffcf6b', openMajlis); mb('🎓 Akademiya', '#ffcf6b', openAcademy);
   const of = document.createElement('a'); of.href = $('tooff').getAttribute('href'); of.innerHTML = '🏢 Ofis'; menu.appendChild(of);
-  const groups = [{ key: 'hq', name: 'Glavniy ofis', color: '#3b82f6' }].concat(Object.values(PR));
+  const PG = [{ key: 'hq', name: 'Glavniy ofis', color: '#3b82f6' }].concat(Object.values(PR)), DG = DEPTS.map(x => ({ key: x.k, name: x.n, color: x.c }));
+  let mode = 'proj'; const seg = document.createElement('div'); seg.className = 'seg'; seg.innerHTML = '<button data-m="proj" class="on">Loyihalar</button><button data-m="dept">Bo\'limlar</button>';
+  $('ssrch').after(seg); seg.querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw($('ssrch').value); });
   const list = $('slist');
-  const draw = q => { q = (q || '').toLowerCase().trim(); list.innerHTML = groups.map(g => {
-      const ags = d.agents.map((a, i) => [a, i]).filter(([a]) => (a.proj || 'hq') === g.key && (!q || (a.name + ' ' + a.role).toLowerCase().includes(q)));
+  const draw = q => { q = (q || '').toLowerCase().trim(); const groups = mode === 'proj' ? PG : DG, gk = a => mode === 'proj' ? (a.proj || 'hq') : deptOf(a.key);
+    const busy = d.agents.map((a, i) => [a, i, nowTask(a)]).filter(x => x[2]);
+    const live = !q && busy.length ? `<div class="live"><h4>⚙ Hozir ishlayapti · ${busy.length}</h4>` + busy.map(([a, i, w]) => `<div class="ag" data-i="${i}" style="--c:${a.color}"><span class="d">${esc(a.name[0])}</span><div><b>${esc(a.name)}</b><small class="nw${w.rec ? ' rec' : ''}">${esc(short(w.t))}</small></div></div>`).join('') + '</div>' : '';
+    list.innerHTML = live + groups.map(g => {
+      const ags = d.agents.map((a, i) => [a, i]).filter(([a]) => gk(a) === g.key && (!q || (a.name + ' ' + a.role).toLowerCase().includes(q)));
       if (!ags.length) return '';
-      return `<div class="grp" style="--c:${g.color}"><h4 data-p="${g.key}">${esc(g.name)}<span>${ags.length}</span></h4>` + ags.map(([a, i]) => {
+      return `<div class="grp" style="--c:${g.color}"><h4 data-p="${mode === 'proj' ? g.key : ''}">${esc(g.name)}<span>${ags.length}</span></h4>` + ags.map(([a, i]) => {
         const oc = (a.ochiq || []).length, n = a.items.length;
         const badge = oc ? `<em class="ish">${oc} vazifa</em>` : n ? `<em class="on">${n} bugun</em>` : '<em>dam</em>';
-        return `<div class="ag" data-i="${i}" style="--c:${a.color}"><span class="d">${esc(a.name[0])}</span><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div>${badge}</div>`; }).join('') + '</div>'; }).join('') || '<div class="hint" style="padding:10px">Topilmadi</div>';
+        return `<div class="ag" data-i="${i}" style="--c:${a.color}"><span class="d">${esc(a.name[0])}</span><div><b>${esc(a.name)}</b>${(w => w ? `<small class="nw${w.rec ? ' rec' : ''}">${w.rec ? '' : '⚙ '}${esc(short(w.t))}</small>` : `<small>${esc(a.role)}</small>`)(nowTask(a))}</div>${badge}</div>`; }).join('') + '</div>'; }).join('') || '<div class="hint" style="padding:10px">Topilmadi</div>';
     list.querySelectorAll('.ag').forEach(e => e.onclick = () => openAgent(+e.dataset.i));
-    list.querySelectorAll('h4[data-p]').forEach(e => e.onclick = () => openProject(e.dataset.p)); };
-  draw(); $('ssrch').oninput = e => draw(e.target.value);
+    list.querySelectorAll('h4[data-p]').forEach(e => e.onclick = () => e.dataset.p ? openProject(e.dataset.p) : openDepts()); };
+  draw(); $('ssrch').oninput = e => draw(e.target.value); setInterval(() => { if (!$('ssrch').value) draw(''); }, 60000);
   new MutationObserver(() => { const o = sheet.classList.contains('open'); if (o !== document.body.classList.contains('sopen')) { document.body.classList.toggle('sopen', o); resize(); }
     if (!o) document.querySelectorAll('#side .ag.sel').forEach(e => e.classList.remove('sel')); }).observe(sheet, { attributes: true, attributeFilter: ['class'] });
   const sd = () => { $('sdsub').textContent = d.agents.length + ' agent · ' + (d.jami_all != null ? d.jami_all : d.total) + ' ish · bugun ' + d.total + ' · yangilandi ' + d.updated; }; sd();
