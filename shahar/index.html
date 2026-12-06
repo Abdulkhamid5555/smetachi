@@ -116,7 +116,7 @@ body.desk.sopen .vbtn{right:434px}body.desk.sopen .vlab{right:428px}
 .now b{color:#3ef08a;margin-right:6px}.now.rec{background:#1d1a0c;border-color:#ffcf6b55;color:#fff3d1}.now.rec b{color:#ffcf6b}
 .bar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1fbf74,#3ef08a);animation:barm 2.4s ease-in-out infinite}
 @keyframes barm{0%{width:15%}60%{width:85%}100%{width:15%}}
-.sign.busy small.tk{max-width:170px;white-space:normal;text-align:center;line-height:1.25;font-size:9.5px;color:#d9ffe9}
+.sign.busy.rec b{animation:none;border-color:#ffcf6b;box-shadow:0 0 12px #ffcf6b}.sign.busy small.tk{max-width:170px;white-space:normal;text-align:center;line-height:1.25;font-size:9.5px;color:#d9ffe9}
 .sign.kan b{font-size:13px}.sign.kan small{font-size:10.5px}
 #side .seg{display:flex;margin:6px 12px 2px;border:1px solid #ffffff22;border-radius:9px;overflow:hidden}
 #side .seg button{flex:1;border:0;background:transparent;color:#a9a6d6;font-size:12px;font-weight:700;padding:6px;cursor:pointer}#side .seg button.on{background:#ffffff1a;color:#fff}
@@ -353,11 +353,14 @@ function building(i, a, jami, x, z, pm, proj) {
   if (pm) { const ant = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 5, 6), M(0x999999)); ant.position.set(x, h + 3, z); scene.add(ant);
     const pl = new THREE.PointLight(col, 260, 34, 1.6); pl.position.set(x, 4, z + w); scene.add(pl); }
   const s = sign(pm ? `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${esc(proj.name)} · ${proj.n} agent · bugun ${proj.today}</small>`
-                    : `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${jami} ta ish</small>`, 'sign' + (pm ? '' : ' mini') + (a.items.length ? '' : ' off'));
+                    : `<b style="--c:${col}"><s></s>${esc(a.name)}</b><small>${a.items.length ? esc(a.items[a.items.length - 1][0]) + ' · ' + esc(String(a.items[a.items.length - 1][1]).slice(0, 42)) + '…' : jami + ' ta ish · bugun dam'}</small>`, 'sign' + (pm ? '' : ' mini') + (a.items.length ? '' : ' off'));
   s.position.set(x, h + (pm ? 9 : 4), z); scene.add(s); s.element.onclick = () => openAgent(i); if (!pm) miniLabels.push(s);
   let ring = null; const oc = a.ochiq || [];
   if (oc.length) { ring = new THREE.Mesh(new THREE.TorusGeometry(w * .75, .22, 8, 40), new THREE.MeshBasicMaterial({ color: 0x3dff9a })); ring.rotation.x = Math.PI / 2; ring.position.set(x, h + 1.6, z); scene.add(ring);
     const bz = sign(`<b style="--c:#3dff9a"><s></s>⚙ ishlayapti · ${oc.length}</b><small class="tk">${esc(String(oc[0][1]).slice(0, 60))}${String(oc[0][1]).length > 60 ? '…' : ''}</small>`, 'sign busy'); bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
+  const w = !oc.length && nowTask(a);
+  if (w) { const bz = sign(`<b style="--c:#ffcf6b"><s></s>● hozirgina · ${w.ago} daq oldin</b><small class="tk">${esc(String(w.t).slice(0, 60))}${String(w.t).length > 60 ? '…' : ''}</small>`, 'sign busy rec');
+    bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
   buildings.push({ b, bl, h, x, z, i, pm, ring });
 }
 
@@ -558,6 +561,10 @@ function buildSide(d, PR) {
 function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
   camera.fov = w < h ? 74 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(14, 215, 235); HOMET.set(8, 12, -38); camera.position.copy(HOME); controls.target.copy(HOMET); scene.fog.far = 480; resize.done = 1; } }
 addEventListener('resize', resize); resize();
+setInterval(async () => { try { const r = await fetch('../ofis/data.enc.json?t=' + Date.now(), { cache: 'no-store' }); const t = await r.text();
+  if (!loop.dsig) loop.dsig = t; else if (t !== loop.dsig && !sheet.classList.contains('open') && !INT.on && !VO.on) {
+    sessionStorage.setItem('cam', JSON.stringify([camera.position.toArray(), controls.target.toArray(), controls.autoRotate])); location.reload(); } } catch (e) {} }, 120000);
+try { const c = JSON.parse(sessionStorage.getItem('cam') || 'null'); if (c) { sessionStorage.removeItem('cam'); camera.position.fromArray(c[0]); controls.target.fromArray(c[1]); controls.autoRotate = c[2]; $('rot').classList.toggle('on', c[2]); } } catch (e) {}
 const clock = new THREE.Clock();
 let fr = 0;
 function loop() {
