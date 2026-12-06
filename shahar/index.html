@@ -358,8 +358,8 @@ function building(i, a, jami, x, z, pm, proj) {
   let ring = null; const oc = a.ochiq || [];
   if (oc.length) { ring = new THREE.Mesh(new THREE.TorusGeometry(w * .75, .22, 8, 40), new THREE.MeshBasicMaterial({ color: 0x3dff9a })); ring.rotation.x = Math.PI / 2; ring.position.set(x, h + 1.6, z); scene.add(ring);
     const bz = sign(`<b style="--c:#3dff9a"><s></s>⚙ ishlayapti · ${oc.length}</b><small class="tk">${esc(String(oc[0][1]).slice(0, 60))}${String(oc[0][1]).length > 60 ? '…' : ''}</small>`, 'sign busy'); bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
-  const w = !oc.length && nowTask(a);
-  if (w) { const bz = sign(`<b style="--c:#ffcf6b"><s></s>● hozirgina · ${w.ago} daq oldin</b><small class="tk">${esc(String(w.t).slice(0, 60))}${String(w.t).length > 60 ? '…' : ''}</small>`, 'sign busy rec');
+  const nw = !oc.length && nowTask(a);
+  if (nw) { const bz = sign(`<b style="--c:#ffcf6b"><s></s>● hozirgina · ${nw.ago} daq oldin</b><small class="tk">${esc(String(nw.t).slice(0, 60))}${String(nw.t).length > 60 ? '…' : ''}</small>`, 'sign busy rec');
     bz.position.set(x, h + (pm ? 13 : 7.5), z); scene.add(bz); bz.element.onclick = () => openAgent(i); }
   buildings.push({ b, bl, h, x, z, i, pm, ring });
 }
