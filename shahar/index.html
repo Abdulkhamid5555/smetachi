@@ -72,8 +72,52 @@ body.inside .ticker{opacity:.35}
 .vsub p.j{border-color:#5b7cff88}.vsub p.b{border-color:#1fbf7488}.vsub p.t{border-color:#ff3b6b88}.vsub p b{margin-right:4px;color:#ffe2a0}
 .pipe{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.pipe span{font-size:11px;border:1px solid;border-radius:99px;padding:3px 9px;display:flex;gap:6px}.pipe b{color:#fff}
 .sheet li.cl div{display:flex;align-items:center;gap:8px}.sheet li.cl em{font-style:normal;font-size:10.5px;padding:2px 8px;border-radius:99px;margin-left:auto}.sheet li.cl small{display:block;font-size:11.5px;color:#b9b6e6;margin-top:2px}
+
+/* ===== Kompyuter (desktop) ko'rinishi ===== */
+#side{display:none}
+body.desk #c3d,body.desk #lbl{left:300px;width:calc(100% - 300px)}
+body.desk header{left:300px;padding:14px 18px 0}
+body.desk .ticker{left:312px;right:12px}
+body.desk nav{display:none}
+body.desk .vbtn{bottom:28px}body.desk .vlab{bottom:10px}
+body.desk .vsub{left:312px;right:440px}
+body.desk.inside .exitb,body.desk.inside .intt{left:312px}
+body.desk .sheet{left:auto;top:0;bottom:0;right:0;width:420px;max-height:none;border-radius:0;border-top:0;border-left:2px solid var(--c);transform:translateX(105%);z-index:7;padding:20px}
+body.desk .sheet.open{transform:none}
+body.desk #side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:300px;z-index:7;background:#0b0c1d;border-right:1px solid #ffffff1c}
+#side .brand{padding:16px 16px 10px;border-bottom:1px solid #ffffff14}
+#side .brand h2{font-size:17px}#side .brand h2 b{color:#ffcf6b}#side .brand small{display:block;font-size:11px;color:#a9a6d6;margin-top:3px}
+#side .menu{display:flex;flex-wrap:wrap;gap:5px;padding:10px 12px;border-bottom:1px solid #ffffff14}
+#side .menu button,#side .menu a{border:1px solid #ffffff22;background:#ffffff0c;color:#eef;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:6px}
+#side .menu button:hover,#side .menu a:hover{background:#ffffff1f}
+#side .menu i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+#side .srch{margin:10px 12px 4px;padding:9px 11px;border-radius:10px;border:1px solid #ffffff22;background:#05060f;color:#fff;font-size:13px;outline:none}
+#side .srch:focus{border-color:#ffcf6b88}
+#side .list{flex:1;overflow:auto;padding:4px 8px 16px}
+#side .grp{margin-top:10px}
+#side .grp h4{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--c);padding:4px 8px;display:flex;justify-content:space-between;cursor:pointer}
+#side .grp h4 span{color:#8f8cc0;font-weight:600}
+#side .ag{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:9px;cursor:pointer}
+#side .ag:hover{background:#ffffff10}#side .ag.sel{background:#ffffff1a;outline:1px solid var(--c)}
+#side .ag .d{width:28px;height:28px;border-radius:8px;background:var(--c);display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto;opacity:.9}
+#side .ag div{min-width:0;flex:1}#side .ag b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side .ag small{display:block;font-size:11px;color:#a9a6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side .ag em{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:#ffffff12;color:#b9b6e6;flex:0 0 auto}
+#side .ag em.on{background:#1f8a4c;color:#fff}#side .ag em.ish{background:#8a6a1f;color:#fff}
+body.desk header>div:first-child{visibility:hidden}
+body.desk.sopen #c3d,body.desk.sopen #lbl{width:calc(100% - 720px)}
+body.desk.sopen header,body.desk.sopen .ticker{right:432px}
+body.desk.sopen .ctl{right:432px}
+body.desk.sopen .vbtn{right:434px}body.desk.sopen .vlab{right:428px}
+#side .foot{padding:9px 14px;border-top:1px solid #ffffff14;font-size:10.5px;color:#8f8cc0}
+
 .msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;z-index:9;background:#05060f;color:#cfcdf0;font-size:14px}
 </style></head><body>
+<aside id="side"><div class="brand"><h2>AI agentlar <b>shahri</b></h2><small id="sdsub"></small></div>
+<div class="menu" id="smenu"></div>
+<input class="srch" id="ssrch" placeholder="Agent qidirish...">
+<div class="list" id="slist"></div>
+<div class="foot">Agentni bosing: o'ngda tafsilot, shaharda binosi. Sichqoncha: aylantirish, g'ildirak: yaqinlashtirish.</div></aside>
 <canvas id="c3d"></canvas><div id="lbl"></div>
 <div id="msg" class="msg">Shahar yuklanmoqda...</div>
 <header><div><h1>AI agentlar <b>shahri</b></h1><div class="sub" id="sub"></div></div>
@@ -121,6 +165,7 @@ async function load() {
 const canvas = $('c3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 const MOB = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+const DESK = !MOB && innerWidth >= 1000; if (DESK) document.body.classList.add('desk');
 renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.shadowMap.enabled = !MOB; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 const lr = new CSS2DRenderer({ element: $('lbl') });
@@ -325,6 +370,7 @@ function stgHtml(k) { const B = (D0 && D0.akademiya && D0.akademiya.bosqichlar) 
 const sheet = $('sheet');
 function closeSheet() { sheet.classList.remove('open'); }
 function openAgent(i) {
+  document.querySelectorAll('#side .ag').forEach(e => e.classList.toggle('sel', +e.dataset.i === i));
   const a = D0.agents[i], jami = (D0.jami || {})[a.key] || 0; sheet.style.setProperty('--c', a.color);
   const li = a.items.slice().reverse().slice(0, 8).map(t => `<li><b>${esc(t[0])}</b>${esc(t[1])}</li>`).join('') || '<li>Bugun hali ish yo\'q.</li>';
   sheet.innerHTML = `<div class="sh"><div class="av">${esc(a.name[0])}</div><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div><button class="x" id="cx">✕</button></div>
@@ -413,9 +459,33 @@ function build(d) {
   $('run').innerHTML = run + run;
   const clk = () => { $('sub').textContent = 'UNIMEB · ' + new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }) + ' · ' + (d.kunlar || 1) + ' kun ishlayapti · yangilandi ' + d.updated; };
   clk(); setInterval(clk, 30000);
+  if (DESK) buildSide(d, PR);
+}
+function buildSide(d, PR) {
+  const menu = $('smenu'); const mb = (txt, col, fn) => { const b = document.createElement('button'); b.style.setProperty('--c', col); b.innerHTML = `<i></i>${txt}`; b.onclick = fn; menu.appendChild(b); };
+  mb('Glavniy ofis', '#3b82f6', () => openProject('hq'));
+  Object.values(PR).forEach(p => mb(esc(p.name), p.color, () => openProject(p.key)));
+  mb('💼 Mijozlar', '#ffb020', openClients); mb('🏛 Majlis', '#ffcf6b', openMajlis); mb('🎓 Akademiya', '#ffcf6b', openAcademy);
+  const of = document.createElement('a'); of.href = $('tooff').getAttribute('href'); of.innerHTML = '🏢 Ofis'; menu.appendChild(of);
+  const groups = [{ key: 'hq', name: 'Glavniy ofis', color: '#3b82f6' }].concat(Object.values(PR));
+  const list = $('slist');
+  const draw = q => { q = (q || '').toLowerCase().trim(); list.innerHTML = groups.map(g => {
+      const ags = d.agents.map((a, i) => [a, i]).filter(([a]) => (a.proj || 'hq') === g.key && (!q || (a.name + ' ' + a.role).toLowerCase().includes(q)));
+      if (!ags.length) return '';
+      return `<div class="grp" style="--c:${g.color}"><h4 data-p="${g.key}">${esc(g.name)}<span>${ags.length}</span></h4>` + ags.map(([a, i]) => {
+        const oc = (a.ochiq || []).length, n = a.items.length;
+        const badge = oc ? `<em class="ish">${oc} vazifa</em>` : n ? `<em class="on">${n} bugun</em>` : '<em>dam</em>';
+        return `<div class="ag" data-i="${i}" style="--c:${a.color}"><span class="d">${esc(a.name[0])}</span><div><b>${esc(a.name)}</b><small>${esc(a.role)}</small></div>${badge}</div>`; }).join('') + '</div>'; }).join('') || '<div class="hint" style="padding:10px">Topilmadi</div>';
+    list.querySelectorAll('.ag').forEach(e => e.onclick = () => openAgent(+e.dataset.i));
+    list.querySelectorAll('h4[data-p]').forEach(e => e.onclick = () => openProject(e.dataset.p)); };
+  draw(); $('ssrch').oninput = e => draw(e.target.value);
+  new MutationObserver(() => { const o = sheet.classList.contains('open'); if (o !== document.body.classList.contains('sopen')) { document.body.classList.toggle('sopen', o); resize(); }
+    if (!o) document.querySelectorAll('#side .ag.sel').forEach(e => e.classList.remove('sel')); }).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+  const sd = () => { $('sdsub').textContent = d.agents.length + ' agent · ' + (d.jami_all != null ? d.jami_all : d.total) + ' ish · bugun ' + d.total + ' · yangilandi ' + d.updated; }; sd();
+  resize();
 }
 
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
+function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); lr.setSize(w, h); camera.aspect = w / h;
   camera.fov = w < h ? 74 : 42; camera.updateProjectionMatrix(); if (w < h && !resize.done) { HOME.set(14, 215, 235); HOMET.set(8, 12, -38); camera.position.copy(HOME); controls.target.copy(HOMET); scene.fog.far = 480; resize.done = 1; } }
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
