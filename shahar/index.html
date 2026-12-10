@@ -257,7 +257,7 @@ function tag(txt, x, z, y) { const s = sign(esc(txt), 'dist'); s.position.set(x,
 // joylar
 const HQX = -26, HQZ = -12;              // Tashkent City
 const ACX = -75, ACZ = -35;              // Universitet (Olmazor)
-const CAMPUS = { unimeb: [-60, 46, 'Chilonzor'], brend: [14, -84, 'Yunusobod'], yt: [68, -28, "Mirzo Ulug'bek"], hq: [-26, -12, 'Tashkent City'] };
+const CAMPUS = { unimeb: [-60, 46, 'Chilonzor'], brend: [14, -84, 'Yunusobod'], yt: [68, -28, "Mirzo Ulug'bek"], beamng: [58, 52, 'Yakkasaroy'], hq: [-26, -12, 'Tashkent City'] };
 const TV = [-8, -74], IMOM = [-40, -62], CHORSU = [-38, -22];
 const KEEP = [[0, 0, 15], [HQX, HQZ, 14], [ACX, ACZ, 15], [...TV, 9], [...IMOM, 12], [...CHORSU, 10]];
 const PLACED = [];
@@ -393,12 +393,12 @@ function nowHtml(a) { const w = nowTask(a); if (!w) return '';
   return w.rec ? `<div class="now rec"><b>Hozirgina (${w.ago} daq oldin)</b>${esc(short(w.t))}</div>`
                : `<div class="now"><b>⚙ Hozir ishlayapti${w.n > 1 ? ' · ' + w.n + ' vazifa' : ''}</b>${esc(short(w.t))}<div class="bar"><i></i></div></div>`; }
 const DEPTS = [
-  { k: 'boshqaruv', n: 'Boshqaruv', c: '#3b82f6', a: ['jarvis', 'unimeb_pm', 'brend_pm', 'yt_pm'] },
-  { k: 'montaj', n: 'Montaj xonasi', c: '#8b5cf6', a: ['montaj', 'yt_montaj'] },
+  { k: 'boshqaruv', n: 'Boshqaruv', c: '#3b82f6', a: ['jarvis', 'unimeb_pm', 'brend_pm', 'yt_pm', 'bn_pm', 'bn_prodyuser'] },
+  { k: 'montaj', n: 'Montaj xonasi', c: '#8b5cf6', a: ['montaj', 'yt_montaj', 'bn_montaj'] },
   { k: 'dizayn', n: 'Dizayn studiyasi', c: '#10b981', a: ['dizayn', 'yt_oblojka'] },
-  { k: 'matn', n: 'Matn va ssenariy', c: '#f9a8d4', a: ['kopi', 'yt_ssenariy', 'yt_seo'] },
+  { k: 'matn', n: 'Matn va ssenariy', c: '#f9a8d4', a: ['kopi', 'yt_ssenariy', 'yt_seo', 'bn_ssenariy', 'bn_kreativ'] },
   { k: 'tahlil', n: 'Tahlil markazi', c: '#a78bfa', a: ['btahlil', 'yt_tahlil', 'yt_trend', 'raqobat'] },
-  { k: 'marketing', n: 'Marketing va brend', c: '#fb7185', a: ['brend', 'market', 'hamjam'] },
+  { k: 'marketing', n: 'Marketing va brend', c: '#fb7185', a: ['brend', 'market', 'hamjam', 'bn_market'] },
   { k: 'savdo', n: 'Savdo va moliya', c: '#ffb020', a: ['sotuv', 'smeta', 'moliya'] },
   { k: 'ishlab', n: 'Ishlab chiqarish', c: '#94a3b8', a: ['zamer', 'taminot', 'ishlab', 'sifat'] },
   { k: 'texnik', n: 'Texnik bo\'lim', c: '#06b6d4', a: ['dastur'] }];
@@ -771,7 +771,7 @@ async function vToken() {
   const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(j.iv) }, key, b64(j.ct))));
   if (new Date(d.exp) < new Date()) throw new Error("Ovoz kaliti eskirgan. Jarvisga Telegramda 'ovoz kaliti' deb yozing."); return d;
 }
-const JOY = { glavniy_ofis: 'hq', unimeb: 'unimeb', brend: 'brend', youtube: 'yt' };
+const JOY = { glavniy_ofis: 'hq', unimeb: 'unimeb', brend: 'brend', youtube: 'yt', beamng: 'beamng' };
 function agentLine(a) { const oc = a.ochiq || [];
   return `${a.name} (${a.role}): bugun ${a.items.length} ish${a.items.length ? ', oxirgisi: ' + short(a.items[a.items.length - 1][1]) : ''}${oc.length ? '; ochiq vazifa: ' + oc.map(v => v[1]).join(' | ') : ''}`; }
 function projInfo(k) { return D0.agents.filter(a => (a.proj || 'hq') === k).map(agentLine).join('\n'); }
